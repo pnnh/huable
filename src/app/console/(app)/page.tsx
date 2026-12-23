@@ -69,6 +69,9 @@ export default async function ConsolePage() {
                         <Link href={`/console/approvals`} className="inline-flex items-center px-4 py-2 bg-amber-600 text-white text-sm font-medium rounded-md hover:bg-amber-700">
                             {t(l, "manageApprovals")}
                         </Link>
+                        <Link href={`/console/tools`} className="inline-flex items-center px-4 py-2 bg-slate-700 text-white text-sm font-medium rounded-md hover:bg-slate-800">
+                            {t(l, "manageTools")}
+                        </Link>
                     </div>
                 )}
             </main>

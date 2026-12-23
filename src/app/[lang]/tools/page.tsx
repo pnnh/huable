@@ -1,7 +1,9 @@
 import { notFound } from "next/navigation";
+import { asc } from "drizzle-orm";
 import { isValidLang } from "@/lib/language";
 import type { LangKey } from "@/lib/language";
-import { tools } from "@/data/tools";
+import { getDb } from "@/db/index";
+import { tools } from "@/db/schema";
 import ToolGrid from "@/components/ToolGrid";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
@@ -15,6 +17,7 @@ export default async function ToolsPage({ params }: Props) {
     const { lang } = await params;
     if (!isValidLang(lang)) notFound();
     const l = lang as LangKey;
+    const rows = await getDb().select().from(tools).orderBy(asc(tools.id));
 
     return (
         <>
@@ -25,7 +28,11 @@ export default async function ToolsPage({ params }: Props) {
                         {t(l, "allTools")}
                     </h1>
                 </div>
-                <ToolGrid tools={tools} lang={l} />
+                {rows.length === 0 ? (
+                    <p className="text-gray-500">{t(l, "noToolsYet")}</p>
+                ) : (
+                    <ToolGrid tools={rows} lang={l} />
+                )}
             </main>
             <SiteFooter lang={l} />
         </>

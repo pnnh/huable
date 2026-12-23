@@ -1,9 +1,8 @@
 import type { LangKey } from "@/lib/language";
-import type { ToolData } from "@/data/tools";
-import ToolCard from "@/components/ToolCard";
+import ToolCard, { type PublicTool } from "@/components/ToolCard";
 
 type Props = {
-    tools: ToolData[];
+    tools: PublicTool[];
     lang: LangKey;
 };
 

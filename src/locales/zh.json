@@ -48,6 +48,8 @@
     "nameConflict": "同一目录下已存在同名的目录或笔记",
     "noContentInDirectory": "该目录下暂无内容",
     "titleRequired": "标题不能为空",
+    "invalidNoteFile": "请填写完整文件名，扩展名须为 .md、.markdown 或 .txt。",
+    "saveFailed": "保存失败，请重试。",
     "channelNotFound": "所选频道不存在",
     "channelName": "名称",
     "channelDescription": "描述",
@@ -167,5 +169,15 @@
     "approvalTypeNote": "笔记",
     "approvalTypeChannel": "频道",
     "approvalDescChannelCreated": "频道《{name}》已设为公开并创建，等待审批。",
-    "approvalDescChannelUpdated": "频道《{name}》已设为公开并修改，等待重新审批。"
+    "approvalDescChannelUpdated": "频道《{name}》已设为公开并修改，等待重新审批。",
+    "manageTools": "管理工具",
+    "newTool": "新建工具",
+    "editTool": "编辑工具",
+    "toolTitle": "标题",
+    "toolIntro": "介绍",
+    "toolUrl": "URL",
+    "noToolsYet": "暂无工具。",
+    "invalidTool": "请填写标题、介绍，以及以 http:// 或 https:// 开头的 URL。",
+    "deleteTool": "删除工具",
+    "deleteToolConfirm": "确定要永久删除此工具吗？此操作无法撤销。"
 }

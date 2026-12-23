@@ -135,6 +135,13 @@ export const fileAttachmentsRelations = relations(fileAttachments, ({ one }) => 
   }),
 }));
 
+export const tools = sqliteTable("tools", {
+  id: text("id").primaryKey().$defaultFn(createId),
+  title: text("title").notNull(),
+  intro: text("intro").notNull(),
+  url: text("url").notNull(),
+});
+
 export const approvalEvents = sqliteTable("approval_events", {
   id: text("id").primaryKey().$defaultFn(createId),
   type: text("type").notNull().default("file").$type<"file" | "channel">(),

@@ -1,58 +1,26 @@
-import Link from "next/link";
-import Image from "next/image";
 import type { LangKey } from "@/lib/language";
-import type { ToolData } from "@/data/tools";
 import { t } from "@/lib/i18n";
 
+export type PublicTool = {
+    id: string;
+    title: string;
+    intro: string;
+    url: string;
+};
+
 type Props = {
-    tool: ToolData;
+    tool: PublicTool;
     lang: LangKey;
 };
 
 export default function ToolCard({ tool, lang }: Props) {
-    const detailUrl = `/${lang}/tools/${tool.id}/`;
-
     return (
-        <div className="group relative flex flex-col bg-white rounded-2xl shadow-sm ring-1 ring-gray-200 hover:shadow-md hover:ring-blue-200 transition-all duration-200 overflow-hidden">
-            {/* Card body — links to detail page */}
-            <Link href={detailUrl} className="flex flex-col flex-1 p-6 gap-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-2xl">
-                <div className="flex items-center gap-4">
-                    <div className="relative w-12 h-12 flex-shrink-0">
-                        <Image
-                            src={tool.logo}
-                            alt={tool.name[lang]}
-                            fill
-                            className="object-contain rounded-xl"
-                        />
-                    </div>
-                    <h2 className="text-lg font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">
-                        {tool.name[lang]}
-                    </h2>
-                </div>
-                <p className="text-sm text-gray-500 leading-relaxed line-clamp-3">
-                    {tool.description[lang]}
-                </p>
-                {/* Tags */}
-                <div className="flex flex-wrap gap-1.5 mt-auto">
-                    {tool.tags.slice(0, 3).map((tag) => (
-                        <span
-                            key={tag}
-                            className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600"
-                        >
-                            {tag}
-                        </span>
-                    ))}
-                </div>
-            </Link>
-
-            {/* Footer — Launch button */}
-            <div className="px-6 pb-5 pt-0 flex items-center justify-between">
-                <Link
-                    href={detailUrl}
-                    className="text-sm font-medium text-blue-600 hover:text-blue-500 transition-colors"
-                >
-                    {t(lang, "learnMore")} →
-                </Link>
+        <div className="group relative flex flex-col bg-white rounded-2xl shadow-sm ring-1 ring-gray-200 overflow-hidden">
+            <div className="flex flex-col flex-1 p-6 gap-4">
+                <h2 className="text-lg font-semibold text-gray-900">{tool.title}</h2>
+                <p className="text-sm text-gray-500 leading-relaxed line-clamp-3">{tool.intro}</p>
+            </div>
+            <div className="px-6 pb-5 pt-0 flex items-center justify-end">
                 <a
                     href={tool.url}
                     target="_blank"

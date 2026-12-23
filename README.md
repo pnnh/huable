@@ -1,30 +1,4 @@
-# Huable — Free Online Tool Portal & Publishing Platform
-
-The main portal site for [huable.xyz](https://huable.xyz). Provides a multilingual tool directory, a public content platform (channels + notes), and a private console for creating and managing content — deployed to Cloudflare Workers via OpenNext.
-
-## Tools
-
-| Tool | Subdomain | Description |
-| ------ | ----------- | ------------- |
-| **BaseX** | basex.huable.xyz | Base64 / Base32 / Base58 / Hex encoding & decoding |
-| **CryptoX** | cryptox.huable.xyz | AES & RSA encryption / decryption |
-| **HashX** | hashx.huable.xyz | MD5 / SHA / BLAKE2b / BLAKE3 / HMAC hashing |
-| **RandomX** | randomx.huable.xyz | Password, UUID, color & number generation |
-| **Timeis** | timeis.huable.xyz | World clock, date calculator, Unix timestamp |
-| **WeJSON** | wejson.huable.xyz | JSON formatter, validator, JSONPath, YAML/XML export |
-
-## Features
-
-- **4 languages** — `en`, `es`, `fr`, `zh`; URL-based routing via `/[lang]/`
-- **Auto language detection** — root `/` redirects to the best-match language from `Accept-Language`
-- **Public channels** — browse and search public channels at `/{lang}/channels`; per-channel note listing at `/{lang}/channels/[id]`
-- **Public notes** — paginated, searchable note feed at `/{lang}/` (title + body fuzzy search)
-- **Console** — authenticated CRUD for channels, notes, profile, and avatar upload at `/{lang}/console/`
-- **Save vs. publish** — editing and saving a note or channel only ever writes a draft; publishing (with review, unless you're an admin) is a separate explicit action. See "Publish workflow" below.
-- **File attachments** — notes support file uploads stored in local filesystem (dev) or Cloudflare R2 (prod)
-- **User profiles** — nickname, bio, and avatar (JPG/PNG/GIF/WebP, max 2 MB)
-- **Channel avatars** — per-channel avatar upload with first-character fallback
-- **Cookie consent banner** — EU-compliant; sets `cookie-consent` with `Domain=.huable.xyz`
+# Huable — 文档平台
 
 ## Tech Stack
 
@@ -105,8 +79,8 @@ src/
     ChannelSearch.tsx           # search input that updates ?q= param (client)
     UserProfileClient.tsx       # profile form (nickname, bio, avatar) (client)
   data/
-    tools.ts                    # 6 tools × 4 languages content
-    privacy.ts                  # 8-language privacy policy content
+    tools.ts                    # 6 tools × 2 languages content
+    privacy.ts                  # 2-language privacy policy content
   db/
     schema.ts                   # Drizzle schema (users, channels, notes, note_attachments)
     index.ts                    # getDb() — returns better-sqlite3 (dev) or D1 (prod)
@@ -118,7 +92,7 @@ src/
     language.ts                 # language list, Accept-Language parsing
     i18n.ts                     # t() lookup helper
   locales/
-    en.json … zh-TW.json        # UI strings
+    en.json, zh.json            # UI strings
 ```
 
 ## Database

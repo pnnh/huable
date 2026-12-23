@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 test.describe("公开首页", () => {
     test("访问 / 会重定向到受支持语言的首页", async ({ page }) => {
         await page.goto("/");
-        await expect(page).toHaveURL(/\/(en|es|fr|zh)\/?$/);
+        await expect(page).toHaveURL(/\/(en|zh)\/?$/);
         await expect(page.getByRole("heading", { level: 1 })).toHaveText("Huable");
     });
 

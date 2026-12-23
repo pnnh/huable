@@ -1,14 +1,10 @@
 import acceptLanguage from "accept-language";
 
 export const langEn = "en";
-export const langEs = "es";
-export const langFr = "fr";
 export const langZh = "zh";
 
 export type LangKey =
   | typeof langEn
-  | typeof langEs
-  | typeof langFr
   | typeof langZh;
 
 export const defaultLanguage: LangKey = langEn;
@@ -16,8 +12,6 @@ export const unknownLanguage = "unknown";
 
 export const supportedLanguages: { key: LangKey; name: string }[] = [
   { key: langEn, name: "English" },
-  { key: langEs, name: "Español" },
-  { key: langFr, name: "Français" },
   { key: langZh, name: "简体中文" },
 ];
 

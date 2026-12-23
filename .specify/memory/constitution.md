@@ -1,19 +1,16 @@
 <!--
 Sync Impact Report
 ==================
-Version change: 1.0.0 → 1.1.0
+Version change: 1.1.0 → 1.2.0
 Modified principles: none (Core Principles I–VI 未变更)
 Modified sections:
-  - 技术栈与依赖约束 — "国际化"一行：支持语言从 8 种（en、es、fr、de-DE、pt-PT、ja、zh、zh-TW）收缩为 4 种
-    （en、es、fr、zh），移除 de-DE/pt-PT/ja/zh-TW
+  - 技术栈与依赖约束 — "国际化"一行：支持语言从 4 种（en、es、fr、zh）收缩为 2 种
+    （en、zh），移除 es/fr
 Added sections: none
 Removed sections: none
 Bump rationale: 非新增原则/章节，但对现有技术约束做了实质性范围收缩（并非纯文字澄清），故归类为 MINOR 而非 PATCH；
-  未移除或重新定义任何 Core Principle，故不构成 MAJOR。对应功能变更见 specs/003-reduce-supported-languages/。
-Follow-up TODOs: 代码侧（src/lib/language.ts、src/lib/i18n.ts、src/locales/、src/data/tools.ts、
-  src/data/privacy.ts、src/components/NotesTreeTable.tsx 等）尚未同步收缩至 4 种语言，需通过
-  /speckit.tasks + /speckit.implement 落地 specs/003-reduce-supported-languages/plan.md，
-  实现完成前代码与本宪法存在暂时性不一致。
+  未移除或重新定义任何 Core Principle，故不构成 MAJOR。对应功能变更见 specs/007-keep-en-zh/。
+Follow-up TODOs: none。代码侧已同步收缩至 en/zh，与本宪法一致。
 -->
 
 # Huable Constitution
@@ -78,7 +75,7 @@ MUST 明确陈述假设；若存在多种解释，MUST 先提问或列出选项�
 - **部署**：Cloudflare Workers（OpenNext + Wrangler）
 - **数据库 ORM**：Drizzle ORM
 - **包管理**：pnpm（workspace 模式）
-- **国际化**：支持 `en`、`es`、`fr`、`zh` 共 4 种语言
+- **国际化**：支持 `en`、`zh` 共 2 种语言，默认英语
 
 新增依赖 MUST 经过必要性评估，优先使用已有技术栈中的能力。
 
@@ -106,4 +103,4 @@ PATCH：文字澄清、错别字修正、非语义性措辞调整。
 
 **运行时开发指导**：具体编码规范、工具使用细节参见仓库根目录 `AGENTS.md` 与 `.github/copilot-instructions.md`。
 
-**Version**: 1.1.0 | **Ratified**: 2026-09-01 | **Last Amended**: 2026-09-01
+**Version**: 1.2.0 | **Ratified**: 2026-09-01 | **Last Amended**: 2026-12-22

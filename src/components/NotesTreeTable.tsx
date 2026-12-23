@@ -47,8 +47,6 @@ const INDENT_STEP = 20;
 // client hydration, regardless of each environment's default locale settings.
 const DATE_LOCALE: Record<LangKey, string> = {
     en: "en-US",
-    es: "es-ES",
-    fr: "fr-FR",
     zh: "zh-CN",
 };
 

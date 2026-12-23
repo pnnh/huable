@@ -1,36 +1,47 @@
 import { notFound } from "next/navigation";
-import { and, desc, eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { isValidLang } from "@/lib/language";
 import type { LangKey } from "@/lib/language";
 import { getDb } from "@/db/index";
-import { channels, notes } from "@/db/schema";
+import { channels, files } from "@/db/schema";
+import { FilePathError, isKeepKey, normalizePath } from "@/lib/file-path";
+import { listDirectoryEntries } from "@/lib/file-store";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
-import Link from "next/link";
 import MarkdownContent from "@/components/MarkdownContent";
+import PublicFilesTree from "@/components/PublicFilesTree";
+import { t } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
-type Props = { params: Promise<{ lang: string; id: string }> };
+type Props = {
+    params: Promise<{ lang: string; id: string }>;
+    searchParams: Promise<{ path?: string }>;
+};
 
-export default async function ChannelPage({ params }: Props) {
+export default async function ChannelPage({ params, searchParams }: Props) {
     const { lang, id } = await params;
     if (!isValidLang(lang)) notFound();
     const l = lang as LangKey;
+    const { path: rawPath } = await searchParams;
+    const path = normalizePath(rawPath);
 
     const db = getDb();
-    const isDev = process.env.NODE_ENV === "development";
+    const [channel] = await db.select().from(channels).where(eq(channels.id, id)).limit(1);
+    if (!channel || channel.approvalStatus !== "approved") notFound();
 
-    const noteConds: any[] = [eq(notes.channelId, id)];
-    if (!isDev) noteConds.push(eq(notes.approvalStatus, "approved"));
-
-    const [channelRows, publishedNotes] = await Promise.all([
-        db.select().from(channels).where(eq(channels.id, id)).limit(1),
-        db.select().from(notes).where(and(...noteConds)).orderBy(desc(notes.updatedAt)),
-    ]);
-    const channel = channelRows[0];
-
-    if (!channel || (!isDev && channel.approvalStatus !== "approved")) notFound();
+    const published = await db
+        .select()
+        .from(files)
+        .where(and(eq(files.channelId, id), eq(files.approvalStatus, "approved")));
+    const visibleFiles = published.filter((file) => !isKeepKey(file.key));
+    let items;
+    try {
+        items = listDirectoryEntries(visibleFiles, path);
+    } catch (err) {
+        if (err instanceof FilePathError) notFound();
+        throw err;
+    }
 
     return (
         <>
@@ -40,26 +51,14 @@ export default async function ChannelPage({ params }: Props) {
                 {channel.description && (
                     <MarkdownContent content={channel.description} className="mb-8" />
                 )}
-                <h2 className="text-xl font-semibold text-gray-800 mb-4">Notes</h2>
-                {publishedNotes.length === 0 ? (
-                    <p className="text-gray-500">No published notes yet.</p>
-                ) : (
-                    <ul className="space-y-3">
-                        {publishedNotes.map((note) => (
-                            <li key={note.id}>
-                                <Link
-                                    href={`/${l}/notes/${note.id}`}
-                                    className="text-blue-600 hover:underline font-medium"
-                                >
-                                    {note.title}
-                                </Link>
-                                <span className="text-gray-400 text-sm ml-3">
-                                    {new Date(note.updatedAt).toLocaleDateString()}
-                                </span>
-                            </li>
-                        ))}
-                    </ul>
-                )}
+                <h2 className="text-xl font-semibold text-gray-800 mb-4">{t(l, "files")}</h2>
+                <PublicFilesTree
+                    lang={l}
+                    channelId={channel.id}
+                    path={path}
+                    items={items}
+                    emptyLabel={t(l, "noPublishedFiles")}
+                />
             </main>
             <SiteFooter lang={l} />
         </>

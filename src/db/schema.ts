@@ -1,6 +1,5 @@
 import { relations } from "drizzle-orm";
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import type { AnySQLiteColumn } from "drizzle-orm/sqlite-core";
+import { integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import bs58 from "bs58";
 import { uuidv7 } from "uuidv7";
 
@@ -45,42 +44,45 @@ export const channels = sqliteTable("channels", {
     .default("draft")
     .$type<"draft" | "pending" | "approved" | "rejected">(),
   createdAt: integer("created_at").notNull().$defaultFn(() => Date.now()),
-});
+}, (table) => [
+  uniqueIndex("channels_user_id_name_unique").on(table.userId, table.name),
+]);
 
-export const notes = sqliteTable("notes", {
+export const files = sqliteTable("files", {
   id: text("id").primaryKey().$defaultFn(createId),
   userId: text("user_id")
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
   channelId: text("channel_id").references(() => channels.id, {
-    onDelete: "set null",
+    onDelete: "restrict",
   }),
-  parentId: text("parent_id").references((): AnySQLiteColumn => notes.id, {
-    onDelete: "cascade",
-  }),
-  title: text("title").notNull(),
-  body: text("body").notNull(),
-  mimeType: text("mime_type")
-    .notNull()
-    .default("text/markdown")
-    .$type<"text/markdown" | "directory">(),
+  spaceKey: text("space_key").notNull(),
+  key: text("key").notNull(),
+  mimeType: text("mime_type").notNull(),
+  size: integer("size").notNull().default(0),
+  body: text("body").notNull().default(""),
   approvalStatus: text("approval_status")
     .notNull()
     .default("draft")
     .$type<"draft" | "pending" | "approved" | "rejected">(),
   createdAt: integer("created_at").notNull().$defaultFn(() => Date.now()),
   updatedAt: integer("updated_at").notNull().$defaultFn(() => Date.now()),
-});
+}, (table) => [
+  uniqueIndex("files_user_space_key_unique").on(table.userId, table.spaceKey, table.key),
+]);
 
-export const noteAttachments = sqliteTable("note_attachments", {
+export const fileAttachments = sqliteTable("file_attachments", {
   id: text("id").primaryKey().$defaultFn(createId),
-  noteId: text("note_id")
+  fileId: text("file_id")
     .notNull()
-    .references(() => notes.id, { onDelete: "cascade" }),
+    .references(() => files.id, { onDelete: "cascade" }),
   filename: text("filename").notNull(),
   mimeType: text("mime_type").notNull(),
+  size: integer("size").notNull().default(0),
   createdAt: integer("created_at").notNull().$defaultFn(() => Date.now()),
-});
+}, (table) => [
+  uniqueIndex("file_attachments_file_id_filename_unique").on(table.fileId, table.filename),
+]);
 
 // 登录历史。不参与鉴权。tokenHash 用于生产环境按 Access JWT 去重。
 export const sessions = sqliteTable("sessions", {
@@ -95,7 +97,7 @@ export const sessions = sqliteTable("sessions", {
 
 export const usersRelations = relations(users, ({ many }) => ({
   channels: many(channels),
-  notes: many(notes),
+  files: many(files),
   sessions: many(sessions),
 }));
 
@@ -111,32 +113,33 @@ export const channelsRelations = relations(channels, ({ one, many }) => ({
     fields: [channels.userId],
     references: [users.id],
   }),
-  notes: many(notes),
+  files: many(files),
 }));
 
-export const notesRelations = relations(notes, ({ one, many }) => ({
+export const filesRelations = relations(files, ({ one, many }) => ({
   user: one(users, {
-    fields: [notes.userId],
+    fields: [files.userId],
     references: [users.id],
   }),
   channel: one(channels, {
-    fields: [notes.channelId],
+    fields: [files.channelId],
     references: [channels.id],
   }),
-  parent: one(notes, {
-    fields: [notes.parentId],
-    references: [notes.id],
-    relationName: "noteParent",
+  attachments: many(fileAttachments),
+}));
+
+export const fileAttachmentsRelations = relations(fileAttachments, ({ one }) => ({
+  file: one(files, {
+    fields: [fileAttachments.fileId],
+    references: [files.id],
   }),
-  children: many(notes, { relationName: "noteParent" }),
-  attachments: many(noteAttachments),
 }));
 
 export const approvalEvents = sqliteTable("approval_events", {
   id: text("id").primaryKey().$defaultFn(createId),
-  type: text("type").notNull().default("note").$type<"note" | "channel">(),
-  noteId: text("note_id")
-    .references(() => notes.id, { onDelete: "cascade" }),
+  type: text("type").notNull().default("file").$type<"file" | "channel">(),
+  fileId: text("file_id")
+    .references(() => files.id, { onDelete: "cascade" }),
   channelId: text("channel_id")
     .references(() => channels.id, { onDelete: "cascade" }),
   action: text("action").notNull().$type<"created" | "updated">(),
@@ -148,9 +151,9 @@ export const approvalEvents = sqliteTable("approval_events", {
 });
 
 export const approvalEventsRelations = relations(approvalEvents, ({ one }) => ({
-  note: one(notes, {
-    fields: [approvalEvents.noteId],
-    references: [notes.id],
+  file: one(files, {
+    fields: [approvalEvents.fileId],
+    references: [files.id],
   }),
   channel: one(channels, {
     fields: [approvalEvents.channelId],
@@ -162,9 +165,3 @@ export const approvalEventsRelations = relations(approvalEvents, ({ one }) => ({
   }),
 }));
 
-export const noteAttachmentsRelations = relations(noteAttachments, ({ one }) => ({
-  note: one(notes, {
-    fields: [noteAttachments.noteId],
-    references: [notes.id],
-  }),
-}));

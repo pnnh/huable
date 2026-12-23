@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getDb } from "@/db/index";
-import { approvalEvents, notes, channels } from "@/db/schema";
+import { approvalEvents, files, channels } from "@/db/schema";
 import { and, eq } from "drizzle-orm";
 import { requireConsoleAuth } from "../../_auth";
 
@@ -59,11 +59,11 @@ export async function PATCH(req: NextRequest, { params }: Props) {
             .update(channels)
             .set({ approvalStatus: targetApprovalStatus })
             .where(eq(channels.id, event.channelId));
-    } else if (event.noteId) {
+    } else if (event.fileId) {
         await db
-            .update(notes)
+            .update(files)
             .set({ approvalStatus: targetApprovalStatus })
-            .where(eq(notes.id, event.noteId));
+            .where(eq(files.id, event.fileId));
     }
 
     return NextResponse.json({ ok: true });

@@ -31,10 +31,9 @@ test.describe("控制台首页", () => {
 
         const main = page.locator("main");
         await expect(main.getByText("Channels", { exact: true })).toBeVisible();
-        await expect(main.getByText("Notes", { exact: true })).toBeVisible();
+        await expect(page.getByRole("link", { name: "Private space" })).toBeVisible();
 
         await expect(page.getByRole("link", { name: "Manage Channels" })).toBeVisible();
-        await expect(page.getByRole("link", { name: "Manage Notes" })).toBeVisible();
 
         await expect(page.locator("header")).toBeVisible();
         await expect(page.locator("footer")).toBeVisible();

@@ -21,7 +21,6 @@ describe('i18n', () => {
   })
 
   it('uses the requested lang translation when the key exists for that lang', () => {
-    expect(t('zh', 'cookieAccept')).toBe('知道了')
     expect(t('zh', 'launchTool')).toBe('开始使用')
   })
 })

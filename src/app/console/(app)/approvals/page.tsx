@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { desc, eq, ne, and, or, isNotNull } from "drizzle-orm";
 import { getCurrentUser } from "@/lib/auth";
 import { getDb } from "@/db/index";
-import { approvalEvents, notes, channels } from "@/db/schema";
+import { approvalEvents, files, channels } from "@/db/schema";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import Link from "next/link";
@@ -37,8 +37,8 @@ export default async function ApprovalsListPage({ searchParams }: Props) {
     // Exclude events triggered by the current admin:
     // - note events: note author != current user
     // - channel events: channel owner != current user
-    const selfFilterNote = or(isNotNull(approvalEvents.channelId), ne(notes.userId, user.id));
-    const selfFilterChannel = or(isNotNull(approvalEvents.noteId), ne(channels.userId, user.id));
+    const selfFilterNote = or(isNotNull(approvalEvents.channelId), ne(files.userId, user.id));
+    const selfFilterChannel = or(isNotNull(approvalEvents.fileId), ne(channels.userId, user.id));
     const selfFilter = and(selfFilterNote, selfFilterChannel);
 
     const statusFilter =
@@ -53,7 +53,7 @@ export default async function ApprovalsListPage({ searchParams }: Props) {
     const allRows = await db
         .select({ id: approvalEvents.id })
         .from(approvalEvents)
-        .leftJoin(notes, eq(approvalEvents.noteId, notes.id))
+        .leftJoin(files, eq(approvalEvents.fileId, files.id))
         .leftJoin(channels, eq(approvalEvents.channelId, channels.id))
         .where(condition);
 
@@ -65,11 +65,11 @@ export default async function ApprovalsListPage({ searchParams }: Props) {
     const rows = await db
         .select({
             event: approvalEvents,
-            note: { id: notes.id, title: notes.title },
+            note: { id: files.id, title: files.key },
             channel: { id: channels.id, name: channels.name },
         })
         .from(approvalEvents)
-        .leftJoin(notes, eq(approvalEvents.noteId, notes.id))
+        .leftJoin(files, eq(approvalEvents.fileId, files.id))
         .leftJoin(channels, eq(approvalEvents.channelId, channels.id))
         .where(condition)
         .orderBy(desc(approvalEvents.createdAt))
@@ -138,7 +138,7 @@ export default async function ApprovalsListPage({ searchParams }: Props) {
                                         : t(l, "approvalActionUpdated");
                                     const subjectName = event.type === "channel"
                                         ? (channel?.name ?? event.channelId ?? "—")
-                                        : (note?.title ?? event.noteId ?? "—");
+                                        : (note?.title ?? event.fileId ?? "—");
                                     const typeLabel = event.type === "channel"
                                         ? t(l, "approvalTypeChannel")
                                         : t(l, "approvalTypeNote");

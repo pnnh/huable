@@ -2,12 +2,13 @@ import { notFound } from "next/navigation";
 import { isValidLang } from "@/lib/language";
 import type { LangKey } from "@/lib/language";
 import { getDb } from "@/db/index";
-import { notes, channels } from "@/db/schema";
+import { files, channels } from "@/db/schema";
 import { eq, and, or, like, desc } from "drizzle-orm";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ChannelSearch from "@/components/ChannelSearch";
 import { t } from "@/lib/i18n";
+import { isKeepKey } from "@/lib/file-path";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -45,29 +46,27 @@ export default async function HomePage({ params, searchParams }: Props) {
     const offset = (page - 1) * PAGE_SIZE;
 
     const db = getDb();
-    const isDev = process.env.NODE_ENV === "development";
     const baseConds = [];
-    if (!isDev) baseConds.push(eq(notes.approvalStatus, "approved"), eq(channels.approvalStatus, "approved"));
-    const baseCondition = baseConds.length > 0 ? and(...baseConds) : undefined;
+    baseConds.push(eq(files.approvalStatus, "approved"), eq(channels.approvalStatus, "approved"));
+    const baseCondition = and(...baseConds);
     const condition = query
         ? and(
             baseCondition,
             or(
-                like(notes.title, `%${query}%`),
-                like(notes.body, `%${query}%`),
+                like(files.key, `%${query}%`),
+                like(files.body, `%${query}%`),
             ),
         )
         : baseCondition;
 
-    let allIds: { notes: typeof notes.$inferSelect; channels: typeof channels.$inferSelect }[] = [];
+    let allIds: { files: typeof files.$inferSelect; channels: typeof channels.$inferSelect }[] = [];
     let pageNotes: typeof allIds = [];
     try {
-        // Count all matching notes
-        allIds = await db
+        allIds = (await db
             .select()
-            .from(notes)
-            .innerJoin(channels, eq(notes.channelId, channels.id))
-            .where(condition);
+            .from(files)
+            .innerJoin(channels, eq(files.channelId, channels.id))
+            .where(condition)).filter((row) => !isKeepKey(row.files.key));
     } catch (err) {
         const cause = (err as { cause?: unknown }).cause;
         console.error("[HomePage] DB count query failed", {
@@ -85,14 +84,14 @@ export default async function HomePage({ params, searchParams }: Props) {
     const currentPage = Math.min(page, totalPages);
 
     try {
-        pageNotes = await db
+        const visible = (await db
             .select()
-            .from(notes)
-            .innerJoin(channels, eq(notes.channelId, channels.id))
+            .from(files)
+            .innerJoin(channels, eq(files.channelId, channels.id))
             .where(condition)
-            .orderBy(desc(notes.updatedAt))
-            .limit(PAGE_SIZE)
-            .offset(offset);
+            .orderBy(desc(files.updatedAt)))
+            .filter((row) => !isKeepKey(row.files.key));
+        pageNotes = visible.slice(offset, offset + PAGE_SIZE);
     } catch (err) {
         const cause = (err as { cause?: unknown }).cause;
         console.error("[HomePage] DB page query failed", {
@@ -113,35 +112,30 @@ export default async function HomePage({ params, searchParams }: Props) {
                     <h1 className="text-3xl font-bold text-gray-900">{t(l, "siteName")}</h1>
                     <Suspense>
                         <ChannelSearch
-                            placeholder={t(l, "searchNotes")}
+                            placeholder={t(l, "searchFiles")}
                             defaultValue={query}
                         />
                     </Suspense>
                 </div>
                 {pageNotes.length === 0 ? (
-                    <p className="text-gray-500">{query ? t(l, "noNotesFound") : t(l, "noPublishedNotes")}</p>
+                    <p className="text-gray-500">{query ? t(l, "noFilesFound") : t(l, "noPublishedFiles")}</p>
                 ) : (
                     <ul className="space-y-6">
-                        {pageNotes.map(({ notes: note, channels: channel }) => (
-                            <li key={note.id} className="border-b border-gray-100 pb-6">
+                        {pageNotes.map(({ files: file, channels: channel }) => (
+                            <li key={file.id} className="border-b border-gray-100 pb-6">
                                 <Link
-                                    href={`/${l}/notes/${note.id}`}
+                                    href={`/${l}/files/${file.id}`}
                                     className="text-xl font-semibold text-blue-700 hover:underline"
                                 >
-                                    {note.title}
+                                    {file.key}
                                 </Link>
                                 <div className="mt-1 text-sm text-gray-500">
                                     <Link href={`/${l}/channels/${channel.id}`} className="hover:underline">
                                         {channel.name}
                                     </Link>
                                     <span className="mx-2">·</span>
-                                    <time>{new Date(note.updatedAt).toLocaleDateString()}</time>
+                                    <time>{new Date(file.updatedAt).toLocaleDateString()}</time>
                                 </div>
-                                {note.body && (
-                                    <p className="mt-2 text-sm text-gray-600 leading-relaxed">
-                                        {extractSummary(note.body)}
-                                    </p>
-                                )}
                             </li>
                         ))}
                     </ul>

@@ -1,1 +1,3 @@
-{"feature_directory":"specs/008-restore-zero-trust"}
+{
+  "feature_directory": "specs/010-public-file-sharing"
+}

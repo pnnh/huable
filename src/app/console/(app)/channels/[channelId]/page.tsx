@@ -1,8 +1,8 @@
 import { notFound, redirect } from "next/navigation";
-import { eq, and, count, ne } from "drizzle-orm";
+import { eq, and, count } from "drizzle-orm";
 import { getCurrentUser } from "@/lib/auth";
 import { getDb } from "@/db/index";
-import { channels, notes, createId, approvalEvents } from "@/db/schema";
+import { channels, files, createId, approvalEvents } from "@/db/schema";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ChannelAvatarUpload from "@/components/ChannelAvatarUpload";
@@ -32,10 +32,10 @@ export default async function ChannelEditorPage({ params }: Props) {
 
     if (!isNew && (!existingChannel || existingChannel.userId !== user.id)) notFound();
 
-    const publishedNoteCount = isNew ? 0 : await db
+    const channelFileCount = isNew ? 0 : await db
         .select({ cnt: count() })
-        .from(notes)
-        .where(and(eq(notes.channelId, channelId), ne(notes.approvalStatus, "draft")))
+        .from(files)
+        .where(eq(files.channelId, channelId))
         .then(([row]) => row?.cnt ?? 0);
 
     async function handleSave(formData: FormData) {
@@ -48,6 +48,15 @@ export default async function ChannelEditorPage({ params }: Props) {
 
         // Saving (as opposed to publishing) never triggers approval: every save always
         // resets the channel to "draft" (see spec.md FR-002/FR-003).
+        const duplicate = await db2
+            .select({ id: channels.id })
+            .from(channels)
+            .where(and(eq(channels.userId, user2.id), eq(channels.name, name)))
+            .then((rows) => rows.find((row) => row.id !== channelId));
+        if (duplicate) {
+            throw new Error("channel_name_conflict");
+        }
+
         if (isNew) {
             const id = createId();
             await db2.insert(channels).values({
@@ -157,7 +166,7 @@ export default async function ChannelEditorPage({ params }: Props) {
                     <ChannelDeleteSection
                         channelId={channelId}
                         redirectTo={`/console/channels`}
-                        publishedNoteCount={publishedNoteCount}
+                        publishedNoteCount={channelFileCount}
                         labels={{
                             deleteChannel: t(l, "deleteChannel"),
                             deleteChannelConfirm: t(l, "deleteChannelConfirm"),

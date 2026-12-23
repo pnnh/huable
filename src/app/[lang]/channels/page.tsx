@@ -2,13 +2,14 @@ import { notFound } from "next/navigation";
 import { isValidLang } from "@/lib/language";
 import type { LangKey } from "@/lib/language";
 import { getDb } from "@/db/index";
-import { channels, notes } from "@/db/schema";
-import { eq, like, or, and, desc, count, sql } from "drizzle-orm";
+import { channels, files } from "@/db/schema";
+import { eq, like, or, and, desc, sql } from "drizzle-orm";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ChannelAvatar from "@/components/ChannelAvatar";
 import ChannelSearch from "@/components/ChannelSearch";
 import { t } from "@/lib/i18n";
+import { isKeepKey } from "@/lib/file-path";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -32,11 +33,8 @@ export default async function ChannelsPage({ params, searchParams }: Props) {
     const offset = (page - 1) * PAGE_SIZE;
 
     const db = getDb();
-    const isDev = process.env.NODE_ENV === "development";
 
-    // Build WHERE clause: approvalStatus=approved in prod (skipped in dev), optionally fuzzy match
-    const baseConds = [];
-    if (!isDev) baseConds.push(eq(channels.approvalStatus, "approved"));
+    const baseConds = [eq(channels.approvalStatus, "approved")];
     const baseCondition = baseConds.length > 0 ? and(...baseConds) : undefined;
     const condition = query
         ? and(
@@ -74,20 +72,18 @@ export default async function ChannelsPage({ params, searchParams }: Props) {
     const noteCounts: Record<string, number> = {};
 
     if (channelIds.length > 0) {
-        const noteConds = [];
-        if (!isDev) noteConds.push(eq(notes.approvalStatus, "approved"));
-        const counts = await db
-            .select({ channelId: notes.channelId, cnt: count() })
-            .from(notes)
+        const published = await db
+            .select({ channelId: files.channelId, key: files.key })
+            .from(files)
             .where(
                 and(
-                    ...noteConds,
-                    sql`${notes.channelId} IN (${sql.join(channelIds.map((id) => sql`${id}`), sql`, `)})`,
+                    eq(files.approvalStatus, "approved"),
+                    sql`${files.channelId} IN (${sql.join(channelIds.map((id) => sql`${id}`), sql`, `)})`,
                 ),
-            )
-            .groupBy(notes.channelId);
-        for (const row of counts) {
-            if (row.channelId) noteCounts[row.channelId] = row.cnt;
+            );
+        for (const row of published) {
+            if (!row.channelId || isKeepKey(row.key)) continue;
+            noteCounts[row.channelId] = (noteCounts[row.channelId] ?? 0) + 1;
         }
     }
 
@@ -145,7 +141,7 @@ export default async function ChannelsPage({ params, searchParams }: Props) {
                                             </p>
                                         )}
                                         <p className="mt-1 text-xs text-gray-400">
-                                            {noteCount} {t(l, "notes")}
+                                            {noteCount} {t(l, "files")}
                                             <span className="mx-2">·</span>
                                             <time>{new Date(channel.createdAt).toLocaleDateString()}</time>
                                         </p>

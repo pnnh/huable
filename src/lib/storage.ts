@@ -1,9 +1,17 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 export interface StorageAdapter {
-  save(noteId: string, filename: string, data: Uint8Array): Promise<void>;
-  read(noteId: string, filename: string): Promise<Uint8Array | null>;
-  delete(noteId: string, filename: string): Promise<void>;
+  save(objectKey: string, data: Uint8Array): Promise<void>;
+  read(objectKey: string): Promise<Uint8Array | null>;
+  delete(objectKey: string): Promise<void>;
+}
+
+export function mainFileObjectKey(fileId: string): string {
+  return `files/${fileId}`;
+}
+
+export function attachmentObjectKey(fileId: string, filename: string): string {
+  return `files/${fileId}/attachments/${filename}`;
 }
 
 export interface AvatarStorage {
@@ -24,12 +32,17 @@ function assertSafeSegment(value: string, field: string): void {
   }
 }
 
-async function resolveStoragePath(storageRoot: string, noteId: string, filename: string) {
-  assertSafeSegment(noteId, "noteId");
-  assertSafeSegment(filename, "filename");
+async function resolveStoragePath(storageRoot: string, objectKey: string) {
+  const parts = objectKey.split("/");
+  if (parts.length === 0) {
+    throw new Error("Invalid objectKey");
+  }
+  for (const part of parts) {
+    assertSafeSegment(part, "objectKey");
+  }
 
   const path = await import("node:path");
-  return path.join(storageRoot, noteId, filename);
+  return path.join(storageRoot, ...parts);
 }
 
 // ── Local (dev) storage ──────────────────────────────────────────────────────
@@ -39,18 +52,18 @@ export class LocalStorageAdapter implements StorageAdapter {
     private readonly storageRoot = process.env.NOTE_STORAGE_PATH || "./.data/uploads"
   ) {}
 
-  async save(noteId: string, filename: string, data: Uint8Array): Promise<void> {
+  async save(objectKey: string, data: Uint8Array): Promise<void> {
     const fs = await import("node:fs/promises");
     const path = await import("node:path");
-    const filePath = await resolveStoragePath(this.storageRoot, noteId, filename);
+    const filePath = await resolveStoragePath(this.storageRoot, objectKey);
 
     await fs.mkdir(path.dirname(filePath), { recursive: true });
     await fs.writeFile(filePath, data);
   }
 
-  async read(noteId: string, filename: string): Promise<Uint8Array | null> {
+  async read(objectKey: string): Promise<Uint8Array | null> {
     const fs = await import("node:fs/promises");
-    const filePath = await resolveStoragePath(this.storageRoot, noteId, filename);
+    const filePath = await resolveStoragePath(this.storageRoot, objectKey);
 
     try {
       return await fs.readFile(filePath);
@@ -62,9 +75,9 @@ export class LocalStorageAdapter implements StorageAdapter {
     }
   }
 
-  async delete(noteId: string, filename: string): Promise<void> {
+  async delete(objectKey: string): Promise<void> {
     const fs = await import("node:fs/promises");
-    const filePath = await resolveStoragePath(this.storageRoot, noteId, filename);
+    const filePath = await resolveStoragePath(this.storageRoot, objectKey);
 
     try {
       await fs.rm(filePath);
@@ -124,24 +137,21 @@ export class LocalAvatarStorage implements AvatarStorage {
 export class R2StorageAdapter implements StorageAdapter {
   constructor(private readonly bucket: R2Bucket) {}
 
-  async save(noteId: string, filename: string, data: Uint8Array): Promise<void> {
-    assertSafeSegment(noteId, "noteId");
-    assertSafeSegment(filename, "filename");
-    await this.bucket.put(`notes/${noteId}/${filename}`, data);
+  async save(objectKey: string, data: Uint8Array): Promise<void> {
+    await resolveStoragePath(".", objectKey);
+    await this.bucket.put(objectKey, data);
   }
 
-  async read(noteId: string, filename: string): Promise<Uint8Array | null> {
-    assertSafeSegment(noteId, "noteId");
-    assertSafeSegment(filename, "filename");
-    const obj = await this.bucket.get(`notes/${noteId}/${filename}`);
+  async read(objectKey: string): Promise<Uint8Array | null> {
+    await resolveStoragePath(".", objectKey);
+    const obj = await this.bucket.get(objectKey);
     if (!obj) return null;
     return new Uint8Array(await obj.arrayBuffer());
   }
 
-  async delete(noteId: string, filename: string): Promise<void> {
-    assertSafeSegment(noteId, "noteId");
-    assertSafeSegment(filename, "filename");
-    await this.bucket.delete(`notes/${noteId}/${filename}`);
+  async delete(objectKey: string): Promise<void> {
+    await resolveStoragePath(".", objectKey);
+    await this.bucket.delete(objectKey);
   }
 }
 

@@ -2,7 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { getCurrentUser } from "@/lib/auth";
 import { getDb } from "@/db/index";
-import { approvalEvents, notes, users, channels } from "@/db/schema";
+import { approvalEvents, files, users, channels } from "@/db/schema";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import Link from "next/link";
@@ -29,11 +29,11 @@ export default async function ApprovalDetailPage({ params }: Props) {
     const rows = await db
         .select({
             event: approvalEvents,
-            note: { id: notes.id, title: notes.title, body: notes.body, approvalStatus: notes.approvalStatus },
+            note: { id: files.id, title: files.key, body: files.body, approvalStatus: files.approvalStatus },
             channel: { id: channels.id, name: channels.name, approvalStatus: channels.approvalStatus },
         })
         .from(approvalEvents)
-        .leftJoin(notes, eq(approvalEvents.noteId, notes.id))
+        .leftJoin(files, eq(approvalEvents.fileId, files.id))
         .leftJoin(channels, eq(approvalEvents.channelId, channels.id))
         .where(eq(approvalEvents.id, eventId))
         .limit(1);

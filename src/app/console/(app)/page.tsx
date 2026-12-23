@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { getCurrentUser } from "@/lib/auth";
 import { getDb } from "@/db/index";
-import { channels, notes } from "@/db/schema";
+import { channels, files } from "@/db/schema";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import Link from "next/link";
@@ -12,12 +12,12 @@ export const dynamic = "force-dynamic";
 
 export default async function ConsolePage() {
     const l = await getConsoleLang();
-
     const user = await getCurrentUser();
     const db = getDb();
 
-    const channelCount = await db.$count(channels, eq(channels.userId, user.id));
-    const noteCount = await db.$count(notes, eq(notes.userId, user.id));
+    const userChannels = await db.select().from(channels).where(eq(channels.userId, user.id));
+    const userFiles = await db.select().from(files).where(eq(files.userId, user.id));
+    const privateCount = userFiles.filter((file) => !file.channelId).length;
 
     return (
         <>
@@ -38,42 +38,35 @@ export default async function ConsolePage() {
                         </>
                     )}
                 </p>
-                <div className="grid grid-cols-2 gap-6 mb-10">
-                    <div className="rounded-lg border border-gray-200 bg-white p-6">
-                        <p className="text-3xl font-bold text-gray-900">{channelCount}</p>
-                        <p className="text-gray-500 mt-1">{t(l, "channels")}</p>
-                    </div>
-                    <div className="rounded-lg border border-gray-200 bg-white p-6">
-                        <p className="text-3xl font-bold text-gray-900">{noteCount}</p>
-                        <p className="text-gray-500 mt-1">{t(l, "notes")}</p>
-                    </div>
+                <div className="space-y-3 mb-10">
+                    <Link href="/console/spaces/private" className="block rounded-lg border border-gray-200 bg-white p-4 hover:border-blue-300">
+                        <p className="font-medium text-gray-900">{t(l, "privateSpace")}</p>
+                        <p className="text-sm text-gray-500">{privateCount} {t(l, "files")}</p>
+                    </Link>
+                    {userChannels.map((channel) => (
+                        <Link
+                            key={channel.id}
+                            href={`/console/channels/${channel.id}/files`}
+                            className="block rounded-lg border border-gray-200 bg-white p-4 hover:border-blue-300"
+                        >
+                            <p className="font-medium text-gray-900">{channel.name}</p>
+                            <p className="text-sm text-gray-500">
+                                {userFiles.filter((file) => file.channelId === channel.id).length} {t(l, "files")}
+                            </p>
+                        </Link>
+                    ))}
                 </div>
                 <div className="flex gap-4">
-                    <Link
-                        href={`/console/channels`}
-                        className="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700"
-                    >
+                    <Link href={`/console/channels`} className="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700">
                         {t(l, "manageChannels")}
-                    </Link>
-                    <Link
-                        href={`/console/notes`}
-                        className="inline-flex items-center px-4 py-2 bg-gray-800 text-white text-sm font-medium rounded-md hover:bg-gray-900"
-                    >
-                        {t(l, "manageNotes")}
                     </Link>
                 </div>
                 {user.sysrole === "admin" && (
                     <div className="mt-3 flex gap-4">
-                        <Link
-                            href={`/console/users`}
-                            className="inline-flex items-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700"
-                        >
+                        <Link href={`/console/users`} className="inline-flex items-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700">
                             {t(l, "manageUsers")}
                         </Link>
-                        <Link
-                            href={`/console/approvals`}
-                            className="inline-flex items-center px-4 py-2 bg-amber-600 text-white text-sm font-medium rounded-md hover:bg-amber-700"
-                        >
+                        <Link href={`/console/approvals`} className="inline-flex items-center px-4 py-2 bg-amber-600 text-white text-sm font-medium rounded-md hover:bg-amber-700">
                             {t(l, "manageApprovals")}
                         </Link>
                     </div>

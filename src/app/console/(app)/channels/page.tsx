@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { getCurrentUser } from "@/lib/auth";
 import { getDb } from "@/db/index";
-import { channels, notes } from "@/db/schema";
+import { channels, files } from "@/db/schema";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import Link from "next/link";
@@ -22,15 +22,15 @@ export default async function ChannelsListPage() {
         .from(channels)
         .where(eq(channels.userId, user.id));
 
-    const userNotes = await db
+    const userFiles = await db
         .select()
-        .from(notes)
-        .where(eq(notes.userId, user.id));
+        .from(files)
+        .where(eq(files.userId, user.id));
 
     const noteCounts = new Map<string, number>();
-    for (const note of userNotes) {
-        if (!note.channelId) continue;
-        noteCounts.set(note.channelId, (noteCounts.get(note.channelId) ?? 0) + 1);
+    for (const file of userFiles) {
+        if (!file.channelId) continue;
+        noteCounts.set(file.channelId, (noteCounts.get(file.channelId) ?? 0) + 1);
     }
 
     return (
@@ -55,7 +55,7 @@ export default async function ChannelsListPage() {
                                 <tr>
                                     <th className="py-3 pr-4">{t(l, "channelName")}</th>
                                     <th className="py-3 pr-4">{t(l, "noteStatus")}</th>
-                                    <th className="py-3 pr-4">{t(l, "notes")}</th>
+                                    <th className="py-3 pr-4">{t(l, "files")}</th>
                                     <th className="py-3 pr-4">{t(l, "created")}</th>
                                     <th className="py-3"></th>
                                 </tr>
@@ -83,7 +83,7 @@ export default async function ChannelsListPage() {
                                         <td className="py-3 pr-4 text-gray-500">{new Date(ch.createdAt).toLocaleDateString()}</td>
                                         <td className="py-3">
                                             <Link
-                                                href={`/console/channels/${ch.id}/notes`}
+                                                href={`/console/channels/${ch.id}/files`}
                                                 className="text-xs text-blue-600 hover:underline whitespace-nowrap"
                                             >
                                                 {t(l, "manageChannelNotes")}

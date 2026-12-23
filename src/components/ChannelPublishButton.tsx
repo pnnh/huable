@@ -25,7 +25,7 @@ export default function ChannelPublishButton({ channelId, labels }: ChannelPubli
         setSubmitting(true);
         setError(null);
         try {
-            const res = await fetch(`/api/console/channels/${channelId}/publish`, { method: "POST" });
+            const res = await fetch(`/console/api/channels/${channelId}/publish`, { method: "POST" });
             if (!res.ok) {
                 setError(labels.publishFailed);
                 return;

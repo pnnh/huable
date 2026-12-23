@@ -43,7 +43,7 @@ export default function NotesBatchToolbar({ selectedCount, selectedIds, channels
         setSubmitting(true);
         setNotice(null);
         try {
-            const res = await fetch("/api/console/notes/batch", {
+            const res = await fetch("/console/api/notes/batch", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ noteIds: selectedIds, channelId }),

@@ -23,9 +23,8 @@
     "binding": "ASSETS"
   },
   "vars": {
-    "CALIEO_OIDC_CLIENT_ID": "prism_8nStXRkJBZm_U9Se8RIs4Q",
-    "CALIEO_OIDC_ISSUER": "https://portal.calieo.xyz",
-    "CALIEO_OIDC_REDIRECT_BASE_URL": "https://huable.xyz"
+    "CF_ACCESS_TEAM_DOMAIN": "",
+    "CF_ACCESS_AUD": ""
   },
   "d1_databases": [
     {

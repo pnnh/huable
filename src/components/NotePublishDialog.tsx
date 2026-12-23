@@ -40,7 +40,7 @@ export default function NotePublishDialog({ noteId, channels, defaultChannelId, 
         setSubmitting(true);
         setError(null);
         try {
-            const res = await fetch(`/api/console/notes/${noteId}/publish`, {
+            const res = await fetch(`/console/api/notes/${noteId}/publish`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ channelId }),

@@ -25,7 +25,7 @@ export default function SiteHeader({ lang, pathSuffix = "" }: Props) {
                 <div className="flex items-center gap-3">
                     <LanguageSelector currentLang={lang} pathSuffix={pathSuffix} />
                     <Link
-                        href={`/${lang}/console`}
+                        href={`/console`}
                         title={t(lang, "console")}
                         className="text-gray-500 hover:text-gray-900 transition-colors"
                     >

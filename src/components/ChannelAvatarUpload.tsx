@@ -30,7 +30,7 @@ export default function ChannelAvatarUpload({ channelId, channelName, labels }: 
         setUploadError(null);
         const formData = new FormData();
         formData.append("file", file);
-        const res = await fetch(`/api/channel/avatar/${channelId}`, { method: "POST", body: formData });
+        const res = await fetch(`/console/api/channel/avatar/${channelId}`, { method: "POST", body: formData });
         if (res.ok) {
             setAvatarUrl(`/api/channel/avatar/${channelId}?t=${Date.now()}`);
             setAvatarError(false);

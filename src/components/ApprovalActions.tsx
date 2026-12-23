@@ -24,7 +24,7 @@ export default function ApprovalActions({ eventId, lang, labels }: Props) {
         setLoading(action);
         setError(null);
         try {
-            const res = await fetch(`/api/console/approvals/${eventId}`, {
+            const res = await fetch(`/console/api/approvals/${eventId}`, {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ action }),
@@ -35,7 +35,7 @@ export default function ApprovalActions({ eventId, lang, labels }: Props) {
                 setLoading(null);
                 return;
             }
-            router.push(`/${lang}/console/approvals`);
+            router.push(`/console/approvals`);
         } catch (e) {
             setError(e instanceof Error ? e.message : "Unknown error");
             setLoading(null);

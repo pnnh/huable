@@ -1,18 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getStorage } from "@/lib/storage";
 import { getDb } from "@/db/index";
-import { noteAttachments, notes, channels, approvalEvents } from "@/db/schema";
-import { and, eq } from "drizzle-orm";
+import { notes, channels } from "@/db/schema";
+import { eq } from "drizzle-orm";
 import { getCurrentUser, isAuthenticated } from "@/lib/auth";
-
-async function revertToDraftAndVoidPendingEvent(db: ReturnType<typeof getDb>, noteId: string): Promise<void> {
-    const now = Date.now();
-    await db.update(notes).set({ approvalStatus: "draft", updatedAt: now }).where(eq(notes.id, noteId));
-    await db
-        .update(approvalEvents)
-        .set({ isHandled: true, handledBy: null, result: null, handledAt: now })
-        .where(and(eq(approvalEvents.noteId, noteId), eq(approvalEvents.isHandled, false)));
-}
 
 export const runtime = "nodejs";
 
@@ -83,31 +74,5 @@ export async function GET(
     return new NextResponse(new Uint8Array(data), {
         headers: { "Content-Type": contentType },
     });
-}
-
-export async function DELETE(
-    _req: NextRequest,
-    { params }: { params: Promise<Params> }
-) {
-    const { noteId, filename } = await params;
-    const db = getDb();
-    const storage = getStorage();
-
-    // Delete DB record first
-    await db
-        .delete(noteAttachments)
-        .where(and(eq(noteAttachments.noteId, noteId), eq(noteAttachments.filename, filename)));
-
-    // Deleting an attachment counts as editing the note: revert any non-draft status back to
-    // "draft" and void the pending approval event, if any (see spec.md FR-003/FR-017).
-    const [note] = await db.select({ approvalStatus: notes.approvalStatus }).from(notes).where(eq(notes.id, noteId)).limit(1);
-    if (note && note.approvalStatus !== "draft") {
-        await revertToDraftAndVoidPendingEvent(db, noteId);
-    }
-
-    // Delete file (ignore if already gone)
-    await storage.delete(noteId, filename).catch(() => undefined);
-
-    return new NextResponse(null, { status: 204 });
 }
 

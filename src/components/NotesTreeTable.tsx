@@ -152,7 +152,7 @@ function TreeRow({
         if (next && children === null) {
             setLoading(true);
             try {
-                const res = await fetch(`/api/console/notes/children?parentId=${item.id}`);
+                const res = await fetch(`/console/api/notes/children?parentId=${item.id}`);
                 const data = (await res.json()) as NoteTreeItem[];
                 setChildren(data);
             } finally {
@@ -162,8 +162,8 @@ function TreeRow({
     }
 
     const href = isDirectory
-        ? `/${lang}/console/notes?parentId=${item.id}`
-        : `/${lang}/console/notes/${item.id}`;
+        ? `/console/notes?parentId=${item.id}`
+        : `/console/notes/${item.id}`;
 
     return (
         <>

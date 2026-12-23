@@ -40,7 +40,7 @@ export default function CreateDirectoryDialog({ parentId, labels }: CreateDirect
         setSaving(true);
         setError(null);
         try {
-            const res = await fetch("/api/console/notes/directories", {
+            const res = await fetch("/console/api/notes/directories", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ title, description, parentId }),

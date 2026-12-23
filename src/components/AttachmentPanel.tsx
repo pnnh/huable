@@ -26,7 +26,7 @@ export default function AttachmentPanel({ noteId, labels }: Props) {
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const fetchAttachments = useCallback(async () => {
-        const res = await fetch(`/api/console/attachments/${noteId}`);
+        const res = await fetch(`/console/api/attachments/${noteId}`);
         if (res.ok) {
             const data = await res.json();
             setAttachments(data);
@@ -46,7 +46,7 @@ export default function AttachmentPanel({ noteId, labels }: Props) {
             const fd = new FormData();
             fd.append("file", file);
             fd.append("noteId", noteId);
-            const res = await fetch("/api/console/upload", { method: "POST", body: fd });
+            const res = await fetch("/console/api/upload", { method: "POST", body: fd });
             if (!res.ok) throw new Error("Upload failed");
             await fetchAttachments();
         } finally {
@@ -57,7 +57,7 @@ export default function AttachmentPanel({ noteId, labels }: Props) {
 
     async function handleDelete(filename: string) {
         if (!window.confirm(labels.deleteAttachmentConfirm)) return;
-        const res = await fetch(`/api/files/${noteId}/${encodeURIComponent(filename)}`, { method: "DELETE" });
+        const res = await fetch(`/console/api/files/${noteId}/${encodeURIComponent(filename)}`, { method: "DELETE" });
         if (res.ok) {
             const next = attachments.filter((a) => a.filename !== filename);
             setAttachments(next);

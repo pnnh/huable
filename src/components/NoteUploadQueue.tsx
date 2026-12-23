@@ -175,7 +175,7 @@ export default function NoteUploadQueue({ parentId, labels }: Props) {
         fd.append("parentId", parentId ?? "");
 
         try {
-            const res = await fetch("/api/console/notes/upload", { method: "POST", body: fd });
+            const res = await fetch("/console/api/notes/upload", { method: "POST", body: fd });
             if (res.ok) {
                 setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, status: "success" } : i)));
                 return;

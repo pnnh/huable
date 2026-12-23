@@ -82,7 +82,7 @@ export const noteAttachments = sqliteTable("note_attachments", {
   createdAt: integer("created_at").notNull().$defaultFn(() => Date.now()),
 });
 
-// Server-side login sessions (Calieo OIDC). One user can have many concurrent sessions (multi-device).
+// 登录历史。不参与鉴权。tokenHash 用于生产环境按 Access JWT 去重。
 export const sessions = sqliteTable("sessions", {
   id: text("id").primaryKey().$defaultFn(createId),
   userId: text("user_id")
@@ -90,6 +90,7 @@ export const sessions = sqliteTable("sessions", {
     .references(() => users.id, { onDelete: "cascade" }),
   createdAt: integer("created_at").notNull().$defaultFn(() => Date.now()),
   expiresAt: integer("expires_at").notNull(),
+  tokenHash: text("token_hash").unique(),
 });
 
 export const usersRelations = relations(users, ({ many }) => ({

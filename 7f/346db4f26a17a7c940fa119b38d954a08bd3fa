@@ -1,0 +1,87 @@
+src/components/ToolCard.tsx
+  s_8ccf88815592d3::t_2301e0b55e4576 4-10,12,18-23
+src/app/console/api/_auth.ts
+  s_8ccf88815592d3::t_c7ab53757bb7bf 1,12-19
+  s_8ccf88815592d3::t_85e6c867069a44 20-22
+specs/011-db-tools-catalog/spec.md
+  s_8ccf88815592d3::t_254a41ae978ce5 2,4,6-8,10,14,21,23,25,27,29,31-33,40-42,44,46,48,50-52,60-62,64,66,68,70-72,76-78,80,86-90,104,106,108-112,118-120
+  s_8ccf88815592d3::t_83e355bc204f30 1,3,5,9,11-13,15-20,22,24,26,28,30,34-39,43,45,47,49,53-59,63,65,67,69,73-75,79,81-85,91-103,105,107,113-117,121-128
+.specify/feature.json
+  s_8ccf88815592d3::t_254a41ae978ce5 1
+src/components/ToolEditorClient.tsx
+  s_8ccf88815592d3::t_3d308c8ea339dd 1-135
+src/components/ToolGrid.test.tsx
+  s_8ccf88815592d3::t_3ccbc84e3c5a50 1,4,17,19-21,25-27,51-52,57-58
+src/app/console/(app)/files/new/page.tsx
+  s_8ccf88815592d3::t_c842d4bd5d1a11 7,45-47
+src/app/[lang]/tools/page.tsx
+  s_8ccf88815592d3::t_2ba511bd9e5c50 2,5-6,20,31-35
+specs/011-db-tools-catalog/research.md
+  s_8ccf88815592d3::t_809c3b20f641f4 1-47
+src/locales/zh.json
+  s_8ccf88815592d3::t_eec0f6422a6771 51-52
+  s_8ccf88815592d3::t_ed8755828ce84e 172-182
+src/lib/tool-url.ts
+  s_8ccf88815592d3::t_d4ec4338c7b848 1-22
+src/app/console/(app)/tools/new/page.tsx
+  s_8ccf88815592d3::t_6a4974909e8303 1-43
+src/app/console/api/tools/route.ts
+  s_8ccf88815592d3::t_0347c1ee7963d8 1-31
+migrations/meta/0010_snapshot.json
+  s_8ccf88815592d3::t_98c01cf66f9ee8 1-592
+specs/011-db-tools-catalog/checklists/requirements.md
+  s_8ccf88815592d3::t_269e8e95ffd86f 1-34
+migrations/meta/_journal.json
+  s_8ccf88815592d3::t_aec1ca28ea765d 74-80
+src/app/console/(app)/page.tsx
+  s_8ccf88815592d3::t_abc5561eafb738 72-74
+src/app/console/api/tools/route.test.ts
+  s_8ccf88815592d3::t_9dc374ab550eea 1-133
+specs/011-db-tools-catalog/data-model.md
+  s_8ccf88815592d3::t_d60abcd7608a07 1-22
+migrations/0010_tools.sql
+  s_8ccf88815592d3::t_745ad0bdbf5b35 1-6
+src/app/console/(app)/tools/page.tsx
+  s_8ccf88815592d3::t_6c30b95f3934f0 1-5,8-10,12,14-18,21,26-34,36-63,65
+specs/011-db-tools-catalog/tasks.md
+  s_8ccf88815592d3::t_67664914f1e176 17,25-29,41-44,56-61,73-74,82-84
+  s_8ccf88815592d3::t_5158a8ed45bfbe 1-16,18-24,30-40,45-55,62-72,75-81,85-103
+src/locales/en.json
+  s_8ccf88815592d3::t_8d516493c5e5c6 51-52
+  s_8ccf88815592d3::t_0d3f203abeaad9 172-182
+specs/011-db-tools-catalog/plan.md
+  s_8ccf88815592d3::t_c3b7b75899efd7 1-71
+specs/011-db-tools-catalog/contracts/console-tools.md
+  s_8ccf88815592d3::t_7e0cc38fa72f74 1-36
+specs/011-db-tools-catalog/quickstart.md
+  s_8ccf88815592d3::t_1c81e31494a9f0 1-40
+src/lib/tool-url.test.ts
+  s_8ccf88815592d3::t_781ce0d1863276 1-30
+src/components/NewFileForm.tsx
+  s_8ccf88815592d3::t_75f0937ca2934c 1-114
+src/app/console/api/tools/[toolId]/route.ts
+  s_8ccf88815592d3::t_18e62aee90769c 1-5,7-55
+  s_8ccf88815592d3::t_eb81501a0b4b63 6
+src/components/ToolGrid.tsx
+  s_8ccf88815592d3::t_5e2d253cc23e75 2,5
+src/app/console/(app)/tools/[toolId]/page.tsx
+  s_8ccf88815592d3::t_1e324266c8f681 1-53
+src/db/schema.ts
+  s_8ccf88815592d3::t_7e79a5e1a8362a 138-144
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7f346db4f26a17a7c940fa119b38d954a08bd3fa",
+  "prompts": {},
+  "sessions": {
+    "s_8ccf88815592d3": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "5f149ccf-4d8b-4741-b951-f5e02e04894b",
+        "model": "default"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}

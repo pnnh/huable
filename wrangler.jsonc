@@ -23,8 +23,8 @@
     "binding": "ASSETS"
   },
   "vars": {
-    "CF_ACCESS_TEAM_DOMAIN": "",
-    "CF_ACCESS_AUD": ""
+    "CF_ACCESS_TEAM_DOMAIN": "diverseteam.cloudflareaccess.com",
+    "CF_ACCESS_AUD": "a9476b34bbf67dee4d2b567b616a98703be49fd11d4fba9250d93b7b49e84e17"
   },
   "d1_databases": [
     {

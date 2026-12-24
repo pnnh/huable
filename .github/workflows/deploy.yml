@@ -1,0 +1,70 @@
+name: Deploy to Cloudflare Workers
+
+on:
+  push:
+    tags:
+      - "v*"
+
+concurrency:
+  group: deploy-cloudflare-workers-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # 用 tag 覆盖 package.json 版本号，保证发布产物与 tag 对应
+      - name: Sync package.json version with tag
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Tag must match vX.Y.Z, got: $TAG"
+            exit 1
+          fi
+          VERSION="${TAG#v}"
+          node -e '
+            const fs = require("fs");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            const version = process.argv[1];
+            if (pkg.version !== version) {
+              console.log(`Sync package.json version: ${pkg.version} -> ${version}`);
+            } else {
+              console.log(`package.json version already matches tag: ${version}`);
+            }
+            pkg.version = version;
+            fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
+          ' "$VERSION"
+          test "$(node -p "require('./package.json').version")" = "$VERSION"
+
+      - name: Run unit tests
+        run: pnpm test
+
+      - name: Build
+        run: pnpm exec opennextjs-cloudflare build
+
+      - name: Deploy with Wrangler
+        run: pnpm exec wrangler deploy

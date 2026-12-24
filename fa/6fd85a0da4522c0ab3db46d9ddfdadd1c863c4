@@ -1,0 +1,21 @@
+wrangler.jsonc
+  s_05ce61f8bdcdb2::t_fa38a106b2fcd0 26-27
+package.json
+  s_05ce61f8bdcdb2::t_0b6f7fccb0d22f 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "fa6fd85a0da4522c0ab3db46d9ddfdadd1c863c4",
+  "prompts": {},
+  "sessions": {
+    "s_05ce61f8bdcdb2": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "af85361e-5082-486b-8406-dec42e6d2bd2",
+        "model": "default"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}

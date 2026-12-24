@@ -1,0 +1,21 @@
+.github/workflows/deploy.yml
+  s_05ce61f8bdcdb2::t_1bbc602ead5a3e 69,72-73
+package.json
+  s_05ce61f8bdcdb2::t_0fecb4708ceebf 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f2e0914e69857ce6ded356e0ab983197cce20ac2",
+  "prompts": {},
+  "sessions": {
+    "s_05ce61f8bdcdb2": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "af85361e-5082-486b-8406-dec42e6d2bd2",
+        "model": "default"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}

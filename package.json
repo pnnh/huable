@@ -1,6 +1,6 @@
 {
   "name": "huable",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "scripts": {
     "dev": "next dev -p 7500 --turbo",
@@ -14,7 +14,7 @@
     "@mdx-js/loader": "^3.1.1",
     "@mdx-js/react": "^3.1.1",
     "@next/mdx": "^16.2.4",
-    "@opennextjs/cloudflare": "1.20.2",
+    "@opennextjs/cloudflare": "1.21.2",
     "@tailwindcss/typography": "^0.5.20",
     "@types/mdx": "^2.0.13",
     "accept-language": "^3.0.20",

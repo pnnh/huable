@@ -1,0 +1,67 @@
+specs/012-channel-updated-at/checklists/requirements.md
+  s_05ce61f8bdcdb2::t_cee6a8c46a1e76 1-30
+src/app/console/api/channel/avatar/[channelId]/route.ts
+  s_05ce61f8bdcdb2::t_15a566db4bb0bb 50-53
+migrations/meta/0011_snapshot.json
+  s_05ce61f8bdcdb2::t_104a5767917d49 1-600
+src/app/[lang]/page.tsx
+  s_05ce61f8bdcdb2::t_ffcb010b7c6c34 11-12,25-28,39-42,48,50-71,73-92,94-171,173,177,179-190,193,203-206,220-221,224-225,227-231,234,237-238,240-245,255,264
+src/app/console/(app)/channels/[channelId]/page.tsx
+  s_05ce61f8bdcdb2::t_b03afa91ca2d76 69,74
+specs/012-channel-updated-at/plan.md
+  s_05ce61f8bdcdb2::t_b87d8421cc2000 1-39
+specs/012-channel-updated-at/spec.md
+  s_05ce61f8bdcdb2::t_90f14502cb8afc 1-72
+src/app/console/api/channels/[channelId]/publish/route.test.ts
+  s_05ce61f8bdcdb2::t_1f342bc26fbc7a 68
+  s_05ce61f8bdcdb2::t_80c1644eda874a 86
+migrations/meta/_journal.json
+  s_05ce61f8bdcdb2::t_5a1510a8746947 81-87
+src/lib/home-feed.test.ts
+  s_05ce61f8bdcdb2::t_6cb4660177ab7b 1-33
+src/app/console/api/approvals/[eventId]/route.ts
+  s_05ce61f8bdcdb2::t_e8cc4d36d68d49 60
+specs/012-channel-updated-at/tasks.md
+  s_05ce61f8bdcdb2::t_31eda57c117af8 11,15-17,21-25
+  s_05ce61f8bdcdb2::t_8576130e78e12b 1-10,12-14,18-20
+specs/013-homepage-browse-search/tasks.md
+  s_05ce61f8bdcdb2::t_3f2fc7a5fa7569 1-10,12-14,17-19,21-23,25-27
+  s_05ce61f8bdcdb2::t_159120ab4ede0b 11,15-16,20,24,28
+src/db/schema.ts
+  s_05ce61f8bdcdb2::t_6033a14559c45e 47
+specs/013-homepage-browse-search/plan.md
+  s_05ce61f8bdcdb2::t_30a8c11e1ae850 1-36
+.specify/feature.json
+  s_05ce61f8bdcdb2::t_7f98148556cee2 1-3
+migrations/0011_channel_updated_at.sql
+  s_05ce61f8bdcdb2::t_e610aee9b823cf 1-2
+specs/013-homepage-browse-search/checklists/requirements.md
+  s_05ce61f8bdcdb2::t_2d192a9c4838b2 1-30
+src/app/console/api/channels/[channelId]/publish/route.ts
+  s_05ce61f8bdcdb2::t_c00fc2fdad6ba0 40
+specs/013-homepage-browse-search/spec.md
+  s_05ce61f8bdcdb2::t_1705bee3c60770 1-105
+src/lib/home-feed.ts
+  s_05ce61f8bdcdb2::t_2fdc427efb5eaf 1-54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2c204e920c93e78c6d7c57bb6480430287675bde",
+  "prompts": {},
+  "humans": {
+    "h_6465a203f88bd5": {
+      "author": "larry <xspanni@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_05ce61f8bdcdb2": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "af85361e-5082-486b-8406-dec42e6d2bd2",
+        "model": "default"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}

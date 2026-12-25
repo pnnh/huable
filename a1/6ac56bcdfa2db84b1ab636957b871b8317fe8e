@@ -1,0 +1,111 @@
+.gitignore
+  h_6465a203f88bd5 61-63
+  h_6465a203f88bd5 60
+specs/015-console-file-preview/spec.md
+  s_05ce61f8bdcdb2::t_7815f295a8b24e 1-78
+src/app/console/api/files/batch-delete/route.ts
+  s_05ce61f8bdcdb2::t_4900f7d7947435 4
+  s_05ce61f8bdcdb2::t_7fa1e3c56e8c86 1-3,5-35
+.specify/feature.json
+  s_05ce61f8bdcdb2::t_d43a846d291ef8 2
+src/components/FilesTreeTable.tsx
+  s_05ce61f8bdcdb2::t_1bfe344952a668 34-35,49-53,60-64,66-67,69-74,76-83,89-101,118-121,137-140,148-151,158-163,183,188-199,238,242,256-259
+  s_05ce61f8bdcdb2::t_4ab7d7c9f8a824 68,75
+  s_05ce61f8bdcdb2::t_9b3f7170d89d07 3
+src/locales/zh.json
+  s_05ce61f8bdcdb2::t_5a7fc7adf58977 79-84
+  s_05ce61f8bdcdb2::t_af0f913cb722bd 37
+specs/015-console-file-preview/plan.md
+  s_05ce61f8bdcdb2::t_ad7ca73739b7ea 1-40
+src/app/console/api/files/[fileId]/attachments/[filename]/route.test.ts
+  s_05ce61f8bdcdb2::t_ad9e38f4d24dae 1-105
+src/app/console/api/files/batch-publish/route.test.ts
+  s_05ce61f8bdcdb2::t_4b65083a2f8dd9 50
+  s_05ce61f8bdcdb2::t_8bd4fe9ce73cf3 1-49,51-120
+src/components/FilePreviewBody.tsx
+  s_05ce61f8bdcdb2::t_2fc96b92fb6137 1-40
+src/app/console/api/files/[fileId]/content/route.ts
+  s_05ce61f8bdcdb2::t_93e0c346f6cbd3 1-5,7-42
+  s_05ce61f8bdcdb2::t_237bb2ebccf1a7 6
+src/lib/file-search.test.ts
+  s_05ce61f8bdcdb2::t_95175a17b53567 1-17
+src/components/FileAttachmentPanel.tsx
+  s_05ce61f8bdcdb2::t_9e941495a08c43 17
+  s_05ce61f8bdcdb2::t_44b46d735cf42e 80-85
+src/lib/storage.ts
+  s_05ce61f8bdcdb2::t_7a3211cc2b0823 111
+  s_05ce61f8bdcdb2::t_04723706ad4be8 48-78
+  s_05ce61f8bdcdb2::t_c7d158bc142de9 89,97
+package.json
+  s_05ce61f8bdcdb2::t_c635b50caf138a 3
+specs/015-console-file-preview/tasks.md
+  s_05ce61f8bdcdb2::t_d6230d82707ffc 11,15-17,21-23,27-28,32
+  s_05ce61f8bdcdb2::t_1560b60b1feb6f 1-10,12-14,18-20,24-26,29-31
+src/lib/file-response.ts
+  s_05ce61f8bdcdb2::t_8a3bde87eaab38 1-14
+src/locales/en.json
+  s_05ce61f8bdcdb2::t_83810c9ec23aad 79-84
+  s_05ce61f8bdcdb2::t_442c9a80a50aee 37
+src/lib/file-search.ts
+  s_05ce61f8bdcdb2::t_1f3c667e952ba1 1-13
+src/lib/file-batch.ts
+  s_05ce61f8bdcdb2::t_46445c82b9d128 1-86
+src/app/console/(app)/channels/[channelId]/files/page.tsx
+  s_05ce61f8bdcdb2::t_984c49e210519a 42-45,47-49
+  s_05ce61f8bdcdb2::t_70fe06246228ca 8,12-13,17-18,21,27-30,40-41,46,50-58,64,68-71,93,99-108
+specs/014-channel-files-batch/checklists/requirements.md
+  s_05ce61f8bdcdb2::t_0681c93187716b 1-30
+specs/014-channel-files-batch/spec.md
+  s_05ce61f8bdcdb2::t_09c54099680b6f 1-101
+src/app/console/api/files/batch-delete/route.test.ts
+  s_05ce61f8bdcdb2::t_e66204642c5eeb 12
+  s_05ce61f8bdcdb2::t_359d437081adac 1-11,13-54,56-114
+  s_05ce61f8bdcdb2::t_5b419db1c2d062 55
+src/app/console/(app)/files/[fileId]/preview/attachments/[filename]/page.tsx
+  s_05ce61f8bdcdb2::t_e1a16c543863f0 1-66
+src/app/console/api/files/[fileId]/attachments/[filename]/route.ts
+  s_05ce61f8bdcdb2::t_6134db7370859e 8
+  s_05ce61f8bdcdb2::t_9fbfb17e0b6b7f 15-52
+src/app/console/api/files/batch-publish/route.ts
+  s_05ce61f8bdcdb2::t_1c35f759bcd1a7 1-3,5-35
+  s_05ce61f8bdcdb2::t_47e5b12e470220 4
+src/components/ChannelFilesManager.tsx
+  s_05ce61f8bdcdb2::t_2b6a3b2a116e43 1-296,341-344
+  s_05ce61f8bdcdb2::t_049cc0434219af 297-340
+specs/015-console-file-preview/checklists/requirements.md
+  s_05ce61f8bdcdb2::t_9e2f53db957623 1-30
+specs/014-channel-files-batch/plan.md
+  s_05ce61f8bdcdb2::t_d1925315ec314a 1-39
+specs/014-channel-files-batch/tasks.md
+  s_05ce61f8bdcdb2::t_10b5526f100593 1-10,12-14,19-21,25-27,30-32
+  s_05ce61f8bdcdb2::t_6ef5b31a813d5e 11,15-18,22-24,28-29,33
+src/app/console/(app)/files/[fileId]/page.tsx
+  s_05ce61f8bdcdb2::t_b30fc944fa649a 62-67
+  s_05ce61f8bdcdb2::t_f7d870531b51fd 109
+  s_05ce61f8bdcdb2::t_c535cc241f9ec6 2
+src/app/console/api/files/[fileId]/content/route.test.ts
+  s_05ce61f8bdcdb2::t_51dfe6d071fb6e 1-121
+src/app/console/(app)/files/[fileId]/preview/page.tsx
+  s_05ce61f8bdcdb2::t_98f7f1fd130dfa 1-59
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a16ac56bcdfa2db84b1ab636957b871b8317fe8e",
+  "prompts": {},
+  "humans": {
+    "h_6465a203f88bd5": {
+      "author": "larry <xspanni@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_05ce61f8bdcdb2": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "af85361e-5082-486b-8406-dec42e6d2bd2",
+        "model": "default"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}

@@ -37,7 +37,7 @@ export async function POST(_req: NextRequest, { params }: Props) {
 
     await db
         .update(channels)
-        .set({ approvalStatus })
+        .set({ approvalStatus, updatedAt: now })
         .where(and(eq(channels.id, channelId), eq(channels.userId, user.id)));
 
     // Void any still-pending event this publish supersedes before recording the new one.

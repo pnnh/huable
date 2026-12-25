@@ -47,6 +47,10 @@ export async function POST(req: NextRequest, { params }: Props) {
     const safe = channelId.replace(/[^a-zA-Z0-9_-]/g, "_");
     const avatarStorage = getAvatarStorage();
     await avatarStorage.save(`avatars/channel/${safe}`, data, file.type);
+    await db
+        .update(channels)
+        .set({ updatedAt: Date.now() })
+        .where(eq(channels.id, channelId));
 
     return NextResponse.json({ ok: true, url: `/api/channel/avatar/${channelId}` });
 }

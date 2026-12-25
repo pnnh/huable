@@ -65,6 +65,7 @@ beforeEach(() => {
         name: "General",
         approvalStatus: "draft",
         createdAt: now,
+        updatedAt: now - 1000,
     }).run();
 });
 
@@ -82,6 +83,7 @@ describe("POST /console/api/channels/[channelId]/publish", () => {
 
         const [channel] = await testDb.select().from(schema.channels).where(eq(schema.channels.id, channelId));
         expect(channel.approvalStatus).toBe("pending");
+        expect(channel.updatedAt).toBeGreaterThan(channel.createdAt - 1000);
 
         const events = await testDb.select().from(schema.approvalEvents).where(eq(schema.approvalEvents.channelId, channelId));
         expect(events).toHaveLength(1);

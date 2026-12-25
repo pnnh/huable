@@ -57,7 +57,7 @@ export async function PATCH(req: NextRequest, { params }: Props) {
     if (event.type === "channel" && event.channelId) {
         await db
             .update(channels)
-            .set({ approvalStatus: targetApprovalStatus })
+            .set({ approvalStatus: targetApprovalStatus, updatedAt: now })
             .where(eq(channels.id, event.channelId));
     } else if (event.fileId) {
         await db

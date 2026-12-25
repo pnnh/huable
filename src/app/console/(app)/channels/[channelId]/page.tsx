@@ -66,11 +66,12 @@ export default async function ChannelEditorPage({ params }: Props) {
                 description,
                 approvalStatus: "draft",
                 createdAt: now,
+                updatedAt: now,
             });
         } else {
             await db2
                 .update(channels)
-                .set({ name, description, approvalStatus: "draft" })
+                .set({ name, description, approvalStatus: "draft", updatedAt: now })
                 .where(eq(channels.id, channelId));
 
             // Editing a channel that already had a pending review voids that review (see FR-017).

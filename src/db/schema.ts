@@ -44,6 +44,7 @@ export const channels = sqliteTable("channels", {
     .default("draft")
     .$type<"draft" | "pending" | "approved" | "rejected">(),
   createdAt: integer("created_at").notNull().$defaultFn(() => Date.now()),
+  updatedAt: integer("updated_at").notNull().$defaultFn(() => Date.now()),
 }, (table) => [
   uniqueIndex("channels_user_id_name_unique").on(table.userId, table.name),
 ]);

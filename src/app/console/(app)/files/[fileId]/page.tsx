@@ -1,4 +1,5 @@
 import { and, eq } from "drizzle-orm";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { getDb } from "@/db/index";
@@ -58,6 +59,12 @@ export default async function FileEditorPage({ params }: Props) {
                             statusRejected: t(l, "statusRejected"),
                         }}
                     />
+                    <Link
+                        href={`/console/files/${file.id}/preview`}
+                        className="text-sm text-blue-600 hover:underline"
+                    >
+                        {t(l, "preview")}
+                    </Link>
                 </div>
                 <FileEditorClient
                     fileId={file.id}
@@ -99,6 +106,7 @@ export default async function FileEditorPage({ params }: Props) {
                             deleteAttachmentConfirm: t(l, "deleteAttachmentConfirm"),
                             attachments: t(l, "attachments"),
                             uploadAttachment: t(l, "uploadAttachment"),
+                            preview: t(l, "preview"),
                         }}
                     />
                 </div>

@@ -45,6 +45,37 @@ async function resolveStoragePath(storageRoot: string, objectKey: string) {
   return path.join(storageRoot, ...parts);
 }
 
+// 本地文件系统不能让同一路径既是文件又是目录。
+// 主文件落在 files/{id}，附件键是 files/{id}/attachments/{name}，冲突时把子路径改挂到 sidecar 目录。
+async function resolveLocalStoragePath(storageRoot: string, objectKey: string) {
+  const fs = await import("node:fs/promises");
+  const path = await import("node:path");
+  const parts = objectKey.split("/");
+  if (parts.length === 0) {
+    throw new Error("Invalid objectKey");
+  }
+  for (const part of parts) {
+    assertSafeSegment(part, "objectKey");
+  }
+
+  let current = storageRoot;
+  for (let i = 0; i < parts.length; i += 1) {
+    current = path.join(current, parts[i]);
+    if (i === parts.length - 1) break;
+    try {
+      const stat = await fs.stat(current);
+      if (stat.isFile()) {
+        current = `${current}.__children__`;
+      }
+    } catch (error) {
+      if (!(error && typeof error === "object" && "code" in error && error.code === "ENOENT")) {
+        throw error;
+      }
+    }
+  }
+  return current;
+}
+
 // ── Local (dev) storage ──────────────────────────────────────────────────────
 
 export class LocalStorageAdapter implements StorageAdapter {
@@ -55,7 +86,7 @@ export class LocalStorageAdapter implements StorageAdapter {
   async save(objectKey: string, data: Uint8Array): Promise<void> {
     const fs = await import("node:fs/promises");
     const path = await import("node:path");
-    const filePath = await resolveStoragePath(this.storageRoot, objectKey);
+    const filePath = await resolveLocalStoragePath(this.storageRoot, objectKey);
 
     await fs.mkdir(path.dirname(filePath), { recursive: true });
     await fs.writeFile(filePath, data);
@@ -63,7 +94,7 @@ export class LocalStorageAdapter implements StorageAdapter {
 
   async read(objectKey: string): Promise<Uint8Array | null> {
     const fs = await import("node:fs/promises");
-    const filePath = await resolveStoragePath(this.storageRoot, objectKey);
+    const filePath = await resolveLocalStoragePath(this.storageRoot, objectKey);
 
     try {
       return await fs.readFile(filePath);
@@ -77,7 +108,7 @@ export class LocalStorageAdapter implements StorageAdapter {
 
   async delete(objectKey: string): Promise<void> {
     const fs = await import("node:fs/promises");
-    const filePath = await resolveStoragePath(this.storageRoot, objectKey);
+    const filePath = await resolveLocalStoragePath(this.storageRoot, objectKey);
 
     try {
       await fs.rm(filePath);

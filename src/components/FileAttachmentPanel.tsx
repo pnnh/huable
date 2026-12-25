@@ -14,7 +14,7 @@ export default function FileAttachmentPanel({
     labels,
 }: {
     fileId: string;
-    labels: { deleteAttachmentConfirm: string; attachments: string; uploadAttachment: string };
+    labels: { deleteAttachmentConfirm: string; attachments: string; uploadAttachment: string; preview: string };
 }) {
     const [attachments, setAttachments] = useState<Attachment[]>([]);
     const [uploading, setUploading] = useState(false);
@@ -77,6 +77,12 @@ export default function FileAttachmentPanel({
                     {attachments.map((item) => (
                         <li key={item.id} className="flex items-center gap-2 text-xs">
                             <span className="flex-1 truncate">{item.filename}</span>
+                            <a
+                                href={`/console/files/${fileId}/preview/attachments/${encodeURIComponent(item.filename)}`}
+                                className="text-blue-600 hover:underline"
+                            >
+                                {labels.preview}
+                            </a>
                             <button type="button" onClick={() => handleDelete(item.filename)} className="px-2 py-0.5 rounded border border-red-200 text-red-600">
                                 Delete
                             </button>

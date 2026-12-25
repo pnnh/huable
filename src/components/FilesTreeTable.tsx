@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { FaCaretRight, FaCaretDown, FaRegFolder, FaRegFileAlt } from "react-icons/fa";
 import type { LangKey } from "@/lib/language";
@@ -31,6 +31,8 @@ interface Labels {
     deleteFileConfirm: string;
     deleteFolder: string;
     deleteFolderConfirm: string;
+    selectAllPageFiles?: string;
+    selectFile?: string;
 }
 
 const DATE_LOCALE: Record<LangKey, string> = {
@@ -44,18 +46,59 @@ export default function FilesTreeTable({
     labels,
     spaceHref,
     channelId,
+    selectable = false,
+    selectedIds,
+    onToggleFile,
+    onToggleAll,
+    onVisibleFileIdsChange,
 }: {
     lang: LangKey;
     items: FileTreeItem[];
     labels: Labels;
     spaceHref: string;
     channelId: string | null;
+    selectable?: boolean;
+    selectedIds?: Set<string>;
+    onToggleFile?: (id: string) => void;
+    onToggleAll?: () => void;
+    onVisibleFileIdsChange?: (ids: string[]) => void;
 }) {
+    const [visibleFileIds, setVisibleFileIds] = useState<string[]>([]);
+
+    const registerFile = useCallback((id: string, visible: boolean) => {
+        setVisibleFileIds((current) => {
+            const next = visible
+                ? current.includes(id) ? current : [...current, id]
+                : current.filter((item) => item !== id);
+            return next;
+        });
+    }, []);
+
+    useEffect(() => {
+        onVisibleFileIdsChange?.(visibleFileIds);
+    }, [visibleFileIds, onVisibleFileIdsChange]);
+
+    const allVisibleSelected = visibleFileIds.length > 0 && visibleFileIds.every((id) => selectedIds?.has(id));
+    const someVisibleSelected = visibleFileIds.some((id) => selectedIds?.has(id));
+
     return (
         <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
                 <thead className="text-xs text-gray-500 uppercase border-b border-gray-200">
                     <tr>
+                        {selectable && (
+                            <th className="py-3 pr-3 w-8">
+                                <input
+                                    type="checkbox"
+                                    checked={allVisibleSelected}
+                                    ref={(node) => {
+                                        if (node) node.indeterminate = someVisibleSelected && !allVisibleSelected;
+                                    }}
+                                    onChange={() => onToggleAll?.()}
+                                    aria-label={labels.selectAllPageFiles}
+                                />
+                            </th>
+                        )}
                         <th className="py-3 pr-4">{labels.fileName}</th>
                         <th className="py-3 pr-4">{labels.fileStatus}</th>
                         <th className="py-3 pr-4">{labels.updated}</th>
@@ -72,6 +115,10 @@ export default function FilesTreeTable({
                             labels={labels}
                             spaceHref={spaceHref}
                             channelId={channelId}
+                            selectable={selectable}
+                            selectedIds={selectedIds}
+                            onToggleFile={onToggleFile}
+                            registerFile={registerFile}
                         />
                     ))}
                 </tbody>
@@ -87,6 +134,10 @@ function TreeRow({
     labels,
     spaceHref,
     channelId,
+    selectable,
+    selectedIds,
+    onToggleFile,
+    registerFile,
 }: {
     lang: LangKey;
     item: FileTreeItem;
@@ -94,11 +145,21 @@ function TreeRow({
     labels: Labels;
     spaceHref: string;
     channelId: string | null;
+    selectable: boolean;
+    selectedIds?: Set<string>;
+    onToggleFile?: (id: string) => void;
+    registerFile: (id: string, visible: boolean) => void;
 }) {
     const [expanded, setExpanded] = useState(false);
     const [children, setChildren] = useState<FileTreeItem[] | null>(null);
     const [loading, setLoading] = useState(false);
     const isDirectory = item.kind === "directory";
+
+    useEffect(() => {
+        if (!selectable || isDirectory) return;
+        registerFile(item.id, true);
+        return () => registerFile(item.id, false);
+    }, [selectable, isDirectory, item.id, registerFile]);
 
     async function toggleExpand() {
         const next = !expanded;
@@ -119,10 +180,23 @@ function TreeRow({
     const href = isDirectory
         ? `${spaceHref}?path=${encodeURIComponent(item.path)}`
         : `/console/files/${item.id}`;
+    const colSpan = selectable ? 5 : 4;
 
     return (
         <>
             <tr>
+                {selectable && (
+                    <td className="py-3 pr-3">
+                        {!isDirectory && (
+                            <input
+                                type="checkbox"
+                                checked={selectedIds?.has(item.id) ?? false}
+                                onChange={() => onToggleFile?.(item.id)}
+                                aria-label={labels.selectFile}
+                            />
+                        )}
+                    </td>
+                )}
                 <td className="py-3 pr-4">
                     <div className="flex items-center gap-2" style={{ paddingLeft: depth * 20 }}>
                         {isDirectory ? (
@@ -161,11 +235,11 @@ function TreeRow({
             {expanded && (
                 loading ? (
                     <tr>
-                        <td colSpan={4} className="py-2 text-gray-400 text-xs" style={{ paddingLeft: (depth + 1) * 20 + 24 }}>…</td>
+                        <td colSpan={colSpan} className="py-2 text-gray-400 text-xs" style={{ paddingLeft: (depth + 1) * 20 + 24 }}>…</td>
                     </tr>
                 ) : children && children.length === 0 ? (
                     <tr>
-                        <td colSpan={4} className="py-2 text-gray-400 text-xs" style={{ paddingLeft: (depth + 1) * 20 + 24 }}>
+                        <td colSpan={colSpan} className="py-2 text-gray-400 text-xs" style={{ paddingLeft: (depth + 1) * 20 + 24 }}>
                             {labels.noContentInDirectory}
                         </td>
                     </tr>
@@ -179,6 +253,10 @@ function TreeRow({
                             labels={labels}
                             spaceHref={spaceHref}
                             channelId={channelId}
+                            selectable={selectable}
+                            selectedIds={selectedIds}
+                            onToggleFile={onToggleFile}
+                            registerFile={registerFile}
                         />
                     ))
                 )

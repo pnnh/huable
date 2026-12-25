@@ -1,5 +1,5 @@
 import MarkdownContent from "@/components/MarkdownContent";
-import { isImageMime } from "@/lib/file-limits";
+import { canRenderImage } from "@/lib/file-limits";
 import { isMarkdownKey, isNoteKey } from "@/lib/file-path";
 
 export default function FilePreviewBody({
@@ -9,6 +9,8 @@ export default function FilePreviewBody({
     src,
     downloadHref,
     downloadLabel,
+    approved = true,
+    downloadOnly = false,
 }: {
     name: string;
     mimeType: string;
@@ -16,17 +18,24 @@ export default function FilePreviewBody({
     src: string;
     downloadHref: string;
     downloadLabel: string;
+    approved?: boolean;
+    downloadOnly?: boolean;
 }) {
-    if (isMarkdownKey(name)) {
+    if (!downloadOnly && isMarkdownKey(name)) {
         return <MarkdownContent content={text} />;
     }
-    if (isNoteKey(name)) {
+    if (!downloadOnly && isNoteKey(name)) {
         return <pre className="whitespace-pre-wrap text-sm text-gray-800">{text}</pre>;
     }
-    if (isImageMime(mimeType)) {
+    if (!downloadOnly && canRenderImage(name, mimeType, approved)) {
         return (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={src} alt={name} className="max-w-full" />
+            <div className="space-y-4">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={src} alt={name} className="max-w-full" />
+                <a href={downloadHref} className="text-blue-600 hover:underline">
+                    {downloadLabel}
+                </a>
+            </div>
         );
     }
     return (

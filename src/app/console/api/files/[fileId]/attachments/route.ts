@@ -7,6 +7,7 @@ import { requireConsoleAuth } from "../../../_auth";
 import { MAX_ATTACHMENT_SIZE_BYTES, MAX_ATTACHMENTS_PER_FILE, detectMimeType } from "@/lib/file-limits";
 import { FilePathError, assertValidSegment } from "@/lib/file-path";
 import { revertFileToDraft } from "@/lib/file-store";
+import { isAllowedFileUrl, parseOptionalSize, resolveMimeType } from "@/lib/file-url";
 import { attachmentObjectKey, getStorage } from "@/lib/storage";
 
 export const runtime = "nodejs";
@@ -58,6 +59,40 @@ export async function POST(req: NextRequest, { params }: Props) {
         .limit(1);
     if (!file) {
         return NextResponse.json({ error: "not_found" }, { status: 404 });
+    }
+
+    const contentType = req.headers.get("content-type") ?? "";
+    if (contentType.includes("application/json")) {
+        const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+        const sourceUrl = typeof body.sourceUrl === "string" ? body.sourceUrl.trim() : "";
+        if (!isAllowedFileUrl(sourceUrl)) {
+            return NextResponse.json({ error: "invalid_url" }, { status: 400 });
+        }
+        let filename: string;
+        try {
+            filename = assertAttachmentFilename(typeof body.filename === "string" ? body.filename : "");
+        } catch {
+            return NextResponse.json({ error: "invalid_file" }, { status: 400 });
+        }
+        const existing = await db
+            .select()
+            .from(fileAttachments)
+            .where(eq(fileAttachments.fileId, fileId));
+        if (existing.length >= MAX_ATTACHMENTS_PER_FILE) {
+            return NextResponse.json({ error: "too_many_attachments" }, { status: 400 });
+        }
+        if (existing.some((item) => item.filename === filename)) {
+            return NextResponse.json({ error: "filename_conflict" }, { status: 409 });
+        }
+        await db.insert(fileAttachments).values({
+            fileId,
+            filename,
+            mimeType: resolveMimeType(filename, body.mimeType),
+            size: parseOptionalSize(body.size),
+            sourceUrl,
+        });
+        await revertFileToDraft(db, fileId, Date.now());
+        return NextResponse.json({ filename, fileId }, { status: 201 });
     }
 
     const formData = await req.formData();

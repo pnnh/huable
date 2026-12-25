@@ -4,8 +4,9 @@ import { getCurrentUser } from "@/lib/auth";
 import { getDb } from "@/db/index";
 import { fileAttachments, files } from "@/db/schema";
 import { requireConsoleAuth } from "../../_auth";
-import { assertValidKey, hasExtension, isNoteKey, spaceKeyFor } from "@/lib/file-path";
+import { assertValidKey, hasExtension, isNoteKey, parentPath, spaceKeyFor } from "@/lib/file-path";
 import { detectMimeType } from "@/lib/file-limits";
+import { isAllowedFileUrl, parseOptionalSize, resolveMimeType } from "@/lib/file-url";
 import {
     FileConflictError,
     FileNotFoundError,
@@ -61,6 +62,15 @@ export async function PATCH(req: NextRequest, { params }: Props) {
         ? (typeof body.channelId === "string" && body.channelId ? body.channelId : null)
         : file.channelId;
     const nextBody = typeof body.body === "string" ? body.body : null;
+    if (!file.sourceUrl && typeof body.sourceUrl === "string" && body.sourceUrl.trim()) {
+        return NextResponse.json({ error: "local_file" }, { status: 400 });
+    }
+    const nextSourceUrl = file.sourceUrl
+        ? (typeof body.sourceUrl === "string" ? body.sourceUrl.trim() : file.sourceUrl)
+        : null;
+    if (nextSourceUrl && !isAllowedFileUrl(nextSourceUrl)) {
+        return NextResponse.json({ error: "invalid_url" }, { status: 400 });
+    }
 
     try {
         assertValidKey(nextKey);
@@ -84,7 +94,11 @@ export async function PATCH(req: NextRequest, { params }: Props) {
 
     const now = Date.now();
     let size = file.size;
-    if (nextBody !== null && isNoteKey(nextKey)) {
+    let mimeType = detectMimeType(nextKey);
+    if (nextSourceUrl) {
+        size = "size" in body ? parseOptionalSize(body.size) : file.size;
+        mimeType = "mimeType" in body ? resolveMimeType(nextKey, body.mimeType) : file.mimeType;
+    } else if (nextBody !== null && isNoteKey(nextKey)) {
         const data = new TextEncoder().encode(nextBody);
         await getStorage().save(mainFileObjectKey(file.id), data);
         size = data.byteLength;
@@ -94,10 +108,12 @@ export async function PATCH(req: NextRequest, { params }: Props) {
         .update(files)
         .set({
             key: nextKey,
+            parentPath: parentPath(nextKey),
             channelId: nextChannelId,
             spaceKey: spaceKeyFor(nextChannelId),
-            mimeType: detectMimeType(nextKey),
+            mimeType,
             size,
+            sourceUrl: nextSourceUrl,
             approvalStatus: "draft",
             updatedAt: now,
         })
@@ -130,8 +146,10 @@ export async function DELETE(req: NextRequest, { params }: Props) {
             .select()
             .from(fileAttachments)
             .where(eq(fileAttachments.fileId, file.id));
-        await Promise.all(attachments.map((item) => storage.delete(attachmentObjectKey(file.id, item.filename)).catch(() => undefined)));
-        await storage.delete(mainFileObjectKey(file.id)).catch(() => undefined);
+        await Promise.all(attachments.map((item) => item.sourceUrl ? Promise.resolve() : storage.delete(attachmentObjectKey(file.id, item.filename)).catch(() => undefined)));
+        if (!file.sourceUrl) {
+            await storage.delete(mainFileObjectKey(file.id)).catch(() => undefined);
+        }
         await db.delete(files).where(eq(files.id, file.id));
     }
 

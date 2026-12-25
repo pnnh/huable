@@ -11,7 +11,7 @@ import { getConsoleLang } from "@/lib/console-lang";
 
 export const dynamic = "force-dynamic";
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 16;
 
 type Props = {
     searchParams: Promise<{ page?: string }>;

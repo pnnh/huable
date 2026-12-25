@@ -68,6 +68,12 @@ export function assertValidFolderPath(path: string): void {
   }
 }
 
+/** SQLite 前缀范围：`prefix/` 到 `prefix0`（不含）。避免 D1 LIKE 模式 50 字节限制。 */
+export function prefixRange(prefix: string): { start: string; end: string } {
+  const normalized = normalizePath(prefix);
+  return { start: `${normalized}/`, end: `${normalized}0` };
+}
+
 export function hasExtension(filename: string): boolean {
   const name = basename(filename);
   if (!name || name === "." || name === "..") return false;

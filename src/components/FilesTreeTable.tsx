@@ -33,6 +33,7 @@ interface Labels {
     deleteFolderConfirm: string;
     selectAllPageFiles?: string;
     selectFile?: string;
+    viewMore?: string;
 }
 
 const DATE_LOCALE: Record<LangKey, string> = {
@@ -152,14 +153,16 @@ function TreeRow({
 }) {
     const [expanded, setExpanded] = useState(false);
     const [children, setChildren] = useState<FileTreeItem[] | null>(null);
+    const [hasMore, setHasMore] = useState(false);
     const [loading, setLoading] = useState(false);
     const isDirectory = item.kind === "directory";
+    const canSelect = selectable && depth === 0 && !isDirectory;
 
     useEffect(() => {
-        if (!selectable || isDirectory) return;
+        if (!canSelect) return;
         registerFile(item.id, true);
         return () => registerFile(item.id, false);
-    }, [selectable, isDirectory, item.id, registerFile]);
+    }, [canSelect, item.id, registerFile]);
 
     async function toggleExpand() {
         const next = !expanded;
@@ -170,7 +173,9 @@ function TreeRow({
                 const params = new URLSearchParams({ path: item.path });
                 if (channelId) params.set("channelId", channelId);
                 const res = await fetch(`/console/api/files/children?${params.toString()}`);
-                setChildren((await res.json()) as FileTreeItem[]);
+                const data = (await res.json()) as { items: FileTreeItem[]; hasMore: boolean };
+                setChildren(data.items ?? []);
+                setHasMore(Boolean(data.hasMore));
             } finally {
                 setLoading(false);
             }
@@ -187,7 +192,7 @@ function TreeRow({
             <tr>
                 {selectable && (
                     <td className="py-3 pr-3">
-                        {!isDirectory && (
+                        {canSelect && (
                             <input
                                 type="checkbox"
                                 checked={selectedIds?.has(item.id) ?? false}
@@ -244,7 +249,8 @@ function TreeRow({
                         </td>
                     </tr>
                 ) : (
-                    children?.map((child) => (
+                    <>
+                    {children?.map((child) => (
                         <TreeRow
                             key={child.id}
                             lang={lang}
@@ -258,7 +264,17 @@ function TreeRow({
                             onToggleFile={onToggleFile}
                             registerFile={registerFile}
                         />
-                    ))
+                    ))}
+                    {hasMore && (
+                        <tr>
+                            <td colSpan={colSpan} className="py-2 text-xs" style={{ paddingLeft: (depth + 1) * 20 + 24 }}>
+                                <Link href={`${spaceHref}?path=${encodeURIComponent(item.path)}`} className="text-blue-600 hover:underline">
+                                    {labels.viewMore ?? "View more"}
+                                </Link>
+                            </td>
+                        </tr>
+                    )}
+                    </>
                 )
             )}
         </>

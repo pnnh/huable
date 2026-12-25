@@ -8,6 +8,9 @@ export default function FileEditorClient({
     defaultKey,
     defaultBody,
     defaultChannelId,
+    defaultSourceUrl = "",
+    defaultMimeType = "",
+    defaultSize = 0,
     editable,
     channels,
     backHref,
@@ -18,6 +21,9 @@ export default function FileEditorClient({
     defaultKey: string;
     defaultBody: string;
     defaultChannelId: string;
+    defaultSourceUrl?: string;
+    defaultMimeType?: string;
+    defaultSize?: number;
     editable: boolean;
     channels: { id: string; name: string }[];
     backHref: string;
@@ -29,6 +35,10 @@ export default function FileEditorClient({
         save: string;
         cancel: string;
         nameConflict: string;
+        fileUrl?: string;
+        fileMime?: string;
+        fileSize?: string;
+        invalidUrl?: string;
     };
     toolbarExtra?: React.ReactNode;
 }) {
@@ -36,8 +46,12 @@ export default function FileEditorClient({
     const [key, setKey] = useState(defaultKey);
     const [body, setBody] = useState(defaultBody);
     const [channelId, setChannelId] = useState(defaultChannelId);
+    const [sourceUrl, setSourceUrl] = useState(defaultSourceUrl);
+    const [mimeType, setMimeType] = useState(defaultMimeType);
+    const [size, setSize] = useState(String(defaultSize));
     const [error, setError] = useState<string | null>(null);
     const [saving, setSaving] = useState(false);
+    const isUrlFile = Boolean(defaultSourceUrl);
 
     async function handleSave() {
         setSaving(true);
@@ -50,10 +64,16 @@ export default function FileEditorClient({
                     key,
                     channelId: channelId || null,
                     body: editable ? body : undefined,
+                    ...(isUrlFile ? { sourceUrl, mimeType, size } : {}),
                 }),
             });
             if (res.status === 409) {
                 setError(labels.nameConflict);
+                return;
+            }
+            if (res.status === 400) {
+                const data = (await res.json().catch(() => ({}))) as { error?: string };
+                setError(data.error === "invalid_url" ? (labels.invalidUrl ?? labels.nameConflict) : labels.nameConflict);
                 return;
             }
             if (!res.ok) {
@@ -82,6 +102,22 @@ export default function FileEditorClient({
                     ))}
                 </select>
             </div>
+            {isUrlFile && (
+                <>
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">{labels.fileUrl}</label>
+                        <input value={sourceUrl} onChange={(e) => setSourceUrl(e.target.value)} className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">{labels.fileMime}</label>
+                        <input value={mimeType} onChange={(e) => setMimeType(e.target.value)} className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">{labels.fileSize}</label>
+                        <input value={size} onChange={(e) => setSize(e.target.value)} inputMode="numeric" className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" />
+                    </div>
+                </>
+            )}
             {editable && (
                 <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">{labels.noteBody}</label>

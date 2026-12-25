@@ -10,6 +10,8 @@ import FilePreviewBody from "@/components/FilePreviewBody";
 import { t } from "@/lib/i18n";
 import { getConsoleLang } from "@/lib/console-lang";
 import { isNoteKey } from "@/lib/file-path";
+import { canRenderImage } from "@/lib/file-limits";
+import { isAllowedFileUrl } from "@/lib/file-url";
 import { attachmentObjectKey, getStorage } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
@@ -35,11 +37,25 @@ export default async function ConsoleAttachmentPreviewPage({ params }: Props) {
         .limit(1);
     if (!attachment) notFound();
 
-    const data = await getStorage().read(attachmentObjectKey(fileId, filename));
-    if (!data) notFound();
-
     const contentHref = `/console/api/files/${file.id}/attachments/${encodeURIComponent(attachment.filename)}`;
-    const text = isNoteKey(attachment.filename) ? new TextDecoder().decode(data) : "";
+    const downloadHref = attachment.sourceUrl && isAllowedFileUrl(attachment.sourceUrl)
+        ? attachment.sourceUrl
+        : `${contentHref}?download=1`;
+    const approved = file.approvalStatus === "approved";
+    const downloadOnly = Boolean(attachment.sourceUrl && isNoteKey(attachment.filename));
+    let text = "";
+    let src = contentHref;
+
+    if (attachment.sourceUrl) {
+        if (!isAllowedFileUrl(attachment.sourceUrl)) notFound();
+        if (canRenderImage(attachment.filename, attachment.mimeType, approved) && !downloadOnly) {
+            src = attachment.sourceUrl;
+        }
+    } else {
+        const data = await getStorage().read(attachmentObjectKey(fileId, filename));
+        if (!data) notFound();
+        text = isNoteKey(attachment.filename) ? new TextDecoder().decode(data) : "";
+    }
 
     return (
         <>
@@ -55,9 +71,11 @@ export default async function ConsoleAttachmentPreviewPage({ params }: Props) {
                     name={attachment.filename}
                     mimeType={attachment.mimeType}
                     text={text}
-                    src={contentHref}
-                    downloadHref={`${contentHref}?download=1`}
+                    src={src}
+                    downloadHref={downloadHref}
                     downloadLabel={t(l, "download")}
+                    approved={approved}
+                    downloadOnly={downloadOnly}
                 />
             </main>
             <SiteFooter lang={l} />

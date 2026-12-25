@@ -1,4 +1,4 @@
-import { and, eq, like } from "drizzle-orm";
+import { and, eq, gte, lt, or } from "drizzle-orm";
 import type { getDb } from "@/db/index";
 import { approvalEvents, channels, files } from "@/db/schema";
 import {
@@ -9,6 +9,7 @@ import {
   joinPath,
   normalizePath,
   parentPath,
+  prefixRange,
   spaceKeyFor,
 } from "@/lib/file-path";
 
@@ -166,8 +167,15 @@ export async function filesUnderPrefix(
 ) {
   const prefix = normalizePath(folderPath);
   assertValidKey(prefix);
-  const spaceFiles = await listSpaceFiles(db, userId, channelId);
-  return spaceFiles.filter((file) => file.key === prefix || file.key.startsWith(`${prefix}/`));
+  return db
+    .select()
+    .from(files)
+    .where(and(
+      eq(files.userId, userId),
+      eq(files.spaceKey, spaceKeyFor(channelId)),
+      or(
+        eq(files.key, prefix),
+        and(gte(files.key, prefixRange(prefix).start), lt(files.key, prefixRange(prefix).end)),
+      ),
+    ));
 }
-
-export { like };

@@ -3,12 +3,14 @@ import { and, eq } from "drizzle-orm";
 import { getDb } from "@/db/index";
 import { channels, fileAttachments, files } from "@/db/schema";
 import { isKeepKey } from "@/lib/file-path";
+import { ownedFileResponse, redirectToSourceUrl } from "@/lib/file-response";
+import { isAllowedFileUrl } from "@/lib/file-url";
 import { attachmentObjectKey, getStorage } from "@/lib/storage";
 
 export const runtime = "nodejs";
 
 export async function GET(
-    _req: NextRequest,
+    req: NextRequest,
     { params }: { params: Promise<{ fileId: string; filename: string }> },
 ) {
     const { fileId, filename } = await params;
@@ -28,10 +30,20 @@ export async function GET(
         .limit(1);
     if (!attachment) return new NextResponse("Not found", { status: 404 });
 
+    if (attachment.sourceUrl) {
+        if (!isAllowedFileUrl(attachment.sourceUrl)) {
+            return new NextResponse("Not found", { status: 404 });
+        }
+        return redirectToSourceUrl(attachment.sourceUrl);
+    }
+
     const data = await getStorage().read(attachmentObjectKey(fileId, filename));
     if (!data) return new NextResponse("Not found", { status: 404 });
 
-    return new NextResponse(new Uint8Array(data), {
-        headers: { "Content-Type": attachment.mimeType },
-    });
+    return ownedFileResponse(
+        data,
+        attachment.mimeType,
+        attachment.filename,
+        req.nextUrl.searchParams.get("download") === "1",
+    );
 }

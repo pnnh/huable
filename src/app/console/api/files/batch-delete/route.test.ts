@@ -111,4 +111,10 @@ describe("POST /console/api/files/batch-delete", () => {
         const remaining = await testDb.select().from(schema.files).where(eq(schema.files.channelId, channelId));
         expect(remaining.map((row) => row.id)).toEqual([fileB]);
     });
+
+    it("rejects more than 16 files", async () => {
+        const ids = Array.from({ length: 17 }, (_, index) => `id${index}xxxxxxx`);
+        const res = await callDelete(channelId, ids);
+        expect(res.status).toBe(400);
+    });
 });

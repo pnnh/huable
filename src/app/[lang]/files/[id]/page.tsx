@@ -7,9 +7,10 @@ import { getDb } from "@/db/index";
 import { channels, fileAttachments, files } from "@/db/schema";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
-import MarkdownContent from "@/components/MarkdownContent";
-import { isKeepKey, isMarkdownKey, isNoteKey } from "@/lib/file-path";
-import { isImageMime } from "@/lib/file-limits";
+import FilePreviewBody from "@/components/FilePreviewBody";
+import { isKeepKey, isNoteKey } from "@/lib/file-path";
+import { canRenderImage } from "@/lib/file-limits";
+import { isAllowedFileUrl } from "@/lib/file-url";
 import { getStorage, mainFileObjectKey } from "@/lib/storage";
 import { t } from "@/lib/i18n";
 
@@ -41,10 +42,23 @@ export default async function PublicFilePage({ params }: Props) {
 
     const file = result.files;
     const channel = result.channels;
-    const data = await getStorage().read(mainFileObjectKey(file.id));
-    if (!data) notFound();
+    const contentHref = `/api/files/${file.id}`;
+    const downloadHref = file.sourceUrl && isAllowedFileUrl(file.sourceUrl) ? `${file.sourceUrl}` : `${contentHref}?download=1`;
+    const downloadOnly = Boolean(file.sourceUrl && isNoteKey(file.key));
+    let text = "";
+    let src = contentHref;
 
-    const text = isNoteKey(file.key) ? new TextDecoder().decode(data) : "";
+    if (file.sourceUrl) {
+        if (!isAllowedFileUrl(file.sourceUrl)) notFound();
+        if (canRenderImage(file.key, file.mimeType, true) && !downloadOnly) {
+            src = file.sourceUrl;
+        }
+    } else {
+        const data = await getStorage().read(mainFileObjectKey(file.id));
+        if (!data) notFound();
+        text = isNoteKey(file.key) ? new TextDecoder().decode(data) : "";
+    }
+
     const attachments = await db
         .select()
         .from(fileAttachments)
@@ -62,18 +76,16 @@ export default async function PublicFilePage({ params }: Props) {
                     <time>{new Date(file.updatedAt).toLocaleDateString()}</time>
                 </div>
                 <h1 className="text-3xl font-bold text-gray-900 mb-8">{file.key}</h1>
-                {isMarkdownKey(file.key) ? (
-                    <MarkdownContent content={text} />
-                ) : isNoteKey(file.key) ? (
-                    <pre className="whitespace-pre-wrap text-sm text-gray-800">{text}</pre>
-                ) : isImageMime(file.mimeType) ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={`/api/files/${file.id}`} alt={file.key} className="max-w-full" />
-                ) : (
-                    <a href={`/api/files/${file.id}`} className="text-blue-600 hover:underline">
-                        {t(l, "download")}
-                    </a>
-                )}
+                <FilePreviewBody
+                    name={file.key}
+                    mimeType={file.mimeType}
+                    text={text}
+                    src={src}
+                    downloadHref={downloadHref}
+                    downloadLabel={t(l, "download")}
+                    approved
+                    downloadOnly={downloadOnly}
+                />
                 {attachments.length > 0 && (
                     <div className="mt-10">
                         <h2 className="text-lg font-semibold text-gray-800 mb-3">{t(l, "attachments")}</h2>

@@ -4,7 +4,7 @@ import { getDb } from "@/db/index";
 import { createId, files } from "@/db/schema";
 import { requireConsoleAuth } from "../_auth";
 import { detectMimeType } from "@/lib/file-limits";
-import { assertValidKey, hasExtension, isNoteKey, spaceKeyFor } from "@/lib/file-path";
+import { assertValidKey, hasExtension, isNoteKey, parentPath, spaceKeyFor } from "@/lib/file-path";
 import { FileConflictError, FileNotFoundError, assertUniqueKey, resolveOwnedChannel } from "@/lib/file-store";
 import { getStorage, mainFileObjectKey } from "@/lib/storage";
 
@@ -48,6 +48,7 @@ export async function POST(req: NextRequest) {
         channelId,
         spaceKey: spaceKeyFor(channelId),
         key,
+        parentPath: parentPath(key),
         mimeType: detectMimeType(key),
         size: data.byteLength,
         body: "",

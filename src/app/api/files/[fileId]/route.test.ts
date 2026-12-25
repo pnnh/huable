@@ -31,6 +31,7 @@ let channelId: string;
 let approvedId: string;
 let draftId: string;
 let keepId: string;
+let svgId: string;
 
 beforeEach(() => {
     storageData.clear();
@@ -43,6 +44,7 @@ beforeEach(() => {
     approvedId = createId();
     draftId = createId();
     keepId = createId();
+    svgId = createId();
     const now = Date.now();
 
     testDb.insert(schema.users).values({
@@ -98,10 +100,24 @@ beforeEach(() => {
             createdAt: now,
             updatedAt: now,
         },
+        {
+            id: svgId,
+            userId: ownerId,
+            channelId,
+            spaceKey: channelId,
+            key: "icon.svg",
+            mimeType: "image/svg+xml",
+            size: 4,
+            body: "",
+            approvalStatus: "approved",
+            createdAt: now,
+            updatedAt: now,
+        },
     ]).run();
     storageData.set(`files/${approvedId}`, new TextEncoder().encode("ok"));
     storageData.set(`files/${draftId}`, new TextEncoder().encode("no"));
     storageData.set(`files/${keepId}`, new Uint8Array());
+    storageData.set(`files/${svgId}`, new TextEncoder().encode("<svg/>"));
 });
 
 describe("GET /api/files/[fileId]", () => {
@@ -122,5 +138,14 @@ describe("GET /api/files/[fileId]", () => {
         });
         expect(draft.status).toBe(404);
         expect(keep.status).toBe(404);
+    });
+
+    it("serves approved svg as an attachment", async () => {
+        const res = await GET(new NextRequest(`http://localhost/api/files/${svgId}`), {
+            params: Promise.resolve({ fileId: svgId }),
+        });
+        expect(res.status).toBe(200);
+        expect(res.headers.get("Content-Disposition")).toContain("attachment");
+        expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
     });
 });

@@ -8,6 +8,7 @@ import CreateFolderDialog from "@/components/CreateFolderDialog";
 import ChannelSearch from "@/components/ChannelSearch";
 import ApprovalStatusBadge from "@/components/ApprovalStatusBadge";
 import FileDeleteButton from "@/components/FileDeleteButton";
+import NewFileMenu from "@/components/NewFileMenu";
 import type { LangKey } from "@/lib/language";
 import { Suspense } from "react";
 
@@ -56,6 +57,7 @@ export default function ChannelFilesManager({
         cancel: string;
         uploadFiles: string;
         newNote: string;
+        addFromUrl: string;
         fileName: string;
         fileStatus: string;
         updated: string;
@@ -78,6 +80,7 @@ export default function ChannelFilesManager({
         batchDeleteConfirm: string;
         selectAllPageFiles: string;
         selectFile: string;
+        viewMore: string;
         batchActionFailed: string;
         prev: string;
         next: string;
@@ -91,6 +94,7 @@ export default function ChannelFilesManager({
 
     const pageHref = (nextPage: number) => {
         const params = new URLSearchParams();
+        if (path && !query) params.set("path", path);
         if (query) params.set("q", query);
         if (nextPage > 1) params.set("page", String(nextPage));
         const qs = params.toString();
@@ -187,9 +191,11 @@ export default function ChannelFilesManager({
                     <Link href={`/console/files/upload?${qs}`} className="inline-flex items-center px-4 py-2 border border-gray-300 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-50">
                         {labels.uploadFiles}
                     </Link>
-                    <Link href={`/console/files/new?${qs}`} className="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700">
-                        {labels.newNote}
-                    </Link>
+                    <NewFileMenu
+                        newHref={`/console/files/new?${qs}`}
+                        urlHref={`/console/files/from-url?${qs}`}
+                        labels={{ newNote: labels.newNote, addFromUrl: labels.addFromUrl }}
+                    />
                 </div>
             </div>
             <div className="mb-6">
@@ -320,6 +326,7 @@ export default function ChannelFilesManager({
                             deleteFolderConfirm: labels.deleteFolderConfirm,
                             selectAllPageFiles: labels.selectAllPageFiles,
                             selectFile: labels.selectFile,
+                            viewMore: labels.viewMore,
                         }}
                     />
                     {totalPages > 1 && (

@@ -2,20 +2,20 @@ import { notFound } from "next/navigation";
 import { isValidLang } from "@/lib/language";
 import type { LangKey } from "@/lib/language";
 import { getDb } from "@/db/index";
-import { channels, files } from "@/db/schema";
-import { eq, like, or, and, desc, sql } from "drizzle-orm";
+import { channels } from "@/db/schema";
+import { eq, like, or, and, desc } from "drizzle-orm";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ChannelAvatar from "@/components/ChannelAvatar";
 import ChannelSearch from "@/components/ChannelSearch";
 import { t } from "@/lib/i18n";
-import { isKeepKey } from "@/lib/file-path";
+import { countFilesByChannel } from "@/lib/directory-query";
 import Link from "next/link";
 import { Suspense } from "react";
 
 export const dynamic = "force-dynamic";
 
-const PAGE_SIZE = 12;
+const PAGE_SIZE = 16;
 
 type Props = {
     params: Promise<{ lang: string }>;
@@ -69,23 +69,7 @@ export default async function ChannelsPage({ params, searchParams }: Props) {
 
     // Fetch note counts for this page's channels
     const channelIds = pageRows.map((c) => c.id);
-    const noteCounts: Record<string, number> = {};
-
-    if (channelIds.length > 0) {
-        const published = await db
-            .select({ channelId: files.channelId, key: files.key })
-            .from(files)
-            .where(
-                and(
-                    eq(files.approvalStatus, "approved"),
-                    sql`${files.channelId} IN (${sql.join(channelIds.map((id) => sql`${id}`), sql`, `)})`,
-                ),
-            );
-        for (const row of published) {
-            if (!row.channelId || isKeepKey(row.key)) continue;
-            noteCounts[row.channelId] = (noteCounts[row.channelId] ?? 0) + 1;
-        }
-    }
+    const noteCounts = channelIds.length > 0 ? await countFilesByChannel(db, channelIds, true) : {};
 
     const buildUrl = (p: number) => {
         const params2 = new URLSearchParams();

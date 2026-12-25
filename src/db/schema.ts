@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm";
-import { integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import bs58 from "bs58";
 import { uuidv7 } from "uuidv7";
 
@@ -59,9 +59,11 @@ export const files = sqliteTable("files", {
   }),
   spaceKey: text("space_key").notNull(),
   key: text("key").notNull(),
+  parentPath: text("parent_path").notNull().default(""),
   mimeType: text("mime_type").notNull(),
   size: integer("size").notNull().default(0),
   body: text("body").notNull().default(""),
+  sourceUrl: text("source_url"),
   approvalStatus: text("approval_status")
     .notNull()
     .default("draft")
@@ -70,6 +72,9 @@ export const files = sqliteTable("files", {
   updatedAt: integer("updated_at").notNull().$defaultFn(() => Date.now()),
 }, (table) => [
   uniqueIndex("files_user_space_key_unique").on(table.userId, table.spaceKey, table.key),
+  index("files_channel_status_parent_idx").on(table.channelId, table.approvalStatus, table.parentPath),
+  index("files_user_space_parent_idx").on(table.userId, table.spaceKey, table.parentPath),
+  index("files_status_updated_idx").on(table.approvalStatus, table.updatedAt),
 ]);
 
 export const fileAttachments = sqliteTable("file_attachments", {
@@ -80,6 +85,7 @@ export const fileAttachments = sqliteTable("file_attachments", {
   filename: text("filename").notNull(),
   mimeType: text("mime_type").notNull(),
   size: integer("size").notNull().default(0),
+  sourceUrl: text("source_url"),
   createdAt: integer("created_at").notNull().$defaultFn(() => Date.now()),
 }, (table) => [
   uniqueIndex("file_attachments_file_id_filename_unique").on(table.fileId, table.filename),

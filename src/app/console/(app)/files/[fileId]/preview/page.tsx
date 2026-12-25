@@ -10,6 +10,8 @@ import FilePreviewBody from "@/components/FilePreviewBody";
 import { t } from "@/lib/i18n";
 import { getConsoleLang } from "@/lib/console-lang";
 import { basename, isNoteKey } from "@/lib/file-path";
+import { canRenderImage } from "@/lib/file-limits";
+import { isAllowedFileUrl } from "@/lib/file-url";
 import { getStorage, mainFileObjectKey } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
@@ -28,11 +30,23 @@ export default async function ConsoleFilePreviewPage({ params }: Props) {
         .limit(1);
     if (!file) notFound();
 
-    const data = await getStorage().read(mainFileObjectKey(file.id));
-    if (!data) notFound();
-
     const contentHref = `/console/api/files/${file.id}/content`;
-    const text = isNoteKey(file.key) ? new TextDecoder().decode(data) : "";
+    const downloadHref = file.sourceUrl && isAllowedFileUrl(file.sourceUrl) ? file.sourceUrl : `${contentHref}?download=1`;
+    const approved = file.approvalStatus === "approved";
+    const downloadOnly = Boolean(file.sourceUrl && isNoteKey(file.key));
+    let text = "";
+    let src = contentHref;
+
+    if (file.sourceUrl) {
+        if (!isAllowedFileUrl(file.sourceUrl)) notFound();
+        if (canRenderImage(file.key, file.mimeType, approved) && !downloadOnly) {
+            src = file.sourceUrl;
+        }
+    } else {
+        const data = await getStorage().read(mainFileObjectKey(file.id));
+        if (!data) notFound();
+        text = isNoteKey(file.key) ? new TextDecoder().decode(data) : "";
+    }
 
     return (
         <>
@@ -48,9 +62,11 @@ export default async function ConsoleFilePreviewPage({ params }: Props) {
                     name={file.key}
                     mimeType={file.mimeType}
                     text={text}
-                    src={contentHref}
-                    downloadHref={`${contentHref}?download=1`}
+                    src={src}
+                    downloadHref={downloadHref}
                     downloadLabel={t(l, "download")}
+                    approved={approved}
+                    downloadOnly={downloadOnly}
                 />
             </main>
             <SiteFooter lang={l} />

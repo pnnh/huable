@@ -65,6 +65,46 @@ export async function publishChannelFiles(
   return { updated: targets.length, approvalStatus };
 }
 
+export async function loadOwnedFiles(
+  db: Db,
+  userId: string,
+  channelId: string | null,
+  ids: string[],
+) {
+  if (ids.length === 0) return [];
+  const rows = await db
+    .select()
+    .from(files)
+    .where(and(
+      eq(files.userId, userId),
+      channelId ? eq(files.channelId, channelId) : eq(files.spaceKey, "private"),
+      inArray(files.id, ids),
+    ));
+  return rows.filter((file) => !isKeepKey(file.key));
+}
+
+export async function deleteOwnedFiles(
+  db: Db,
+  userId: string,
+  channelId: string | null,
+  ids: string[],
+) {
+  const targets = await loadOwnedFiles(db, userId, channelId, ids);
+  const storage = getStorage();
+  for (const file of targets) {
+    const attachments = await db
+      .select()
+      .from(fileAttachments)
+      .where(eq(fileAttachments.fileId, file.id));
+    await Promise.all(attachments.map((item) => item.sourceUrl ? Promise.resolve() : storage.delete(attachmentObjectKey(file.id, item.filename)).catch(() => undefined)));
+    if (!file.sourceUrl) {
+      await storage.delete(mainFileObjectKey(file.id)).catch(() => undefined);
+    }
+    await db.delete(files).where(eq(files.id, file.id));
+  }
+  return { deleted: targets.length };
+}
+
 export async function deleteChannelFiles(
   db: Db,
   userId: string,
@@ -78,8 +118,10 @@ export async function deleteChannelFiles(
       .select()
       .from(fileAttachments)
       .where(eq(fileAttachments.fileId, file.id));
-    await Promise.all(attachments.map((item) => storage.delete(attachmentObjectKey(file.id, item.filename)).catch(() => undefined)));
-    await storage.delete(mainFileObjectKey(file.id)).catch(() => undefined);
+    await Promise.all(attachments.map((item) => item.sourceUrl ? Promise.resolve() : storage.delete(attachmentObjectKey(file.id, item.filename)).catch(() => undefined)));
+    if (!file.sourceUrl) {
+      await storage.delete(mainFileObjectKey(file.id)).catch(() => undefined);
+    }
     await db.delete(files).where(eq(files.id, file.id));
   }
   return { deleted: targets.length };

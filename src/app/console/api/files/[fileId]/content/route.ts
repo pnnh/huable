@@ -5,7 +5,8 @@ import { getDb } from "@/db/index";
 import { files } from "@/db/schema";
 import { requireConsoleAuth } from "../../../_auth";
 import { basename } from "@/lib/file-path";
-import { ownedFileResponse } from "@/lib/file-response";
+import { ownedFileResponse, redirectToSourceUrl } from "@/lib/file-response";
+import { isAllowedFileUrl } from "@/lib/file-url";
 import { getStorage, mainFileObjectKey } from "@/lib/storage";
 
 export const runtime = "nodejs";
@@ -26,6 +27,13 @@ export async function GET(req: NextRequest, { params }: Props) {
         .limit(1);
     if (!file) {
         return NextResponse.json({ error: "not_found" }, { status: 404 });
+    }
+
+    if (file.sourceUrl) {
+        if (!isAllowedFileUrl(file.sourceUrl)) {
+            return NextResponse.json({ error: "not_found" }, { status: 404 });
+        }
+        return redirectToSourceUrl(file.sourceUrl);
     }
 
     const data = await getStorage().read(mainFileObjectKey(file.id));

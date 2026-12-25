@@ -39,7 +39,7 @@ export default async function FileEditorPage({ params }: Props) {
         : `/console/spaces/private${parent ? `?path=${encodeURIComponent(parent)}` : ""}`;
 
     let body = "";
-    if (isNoteKey(file.key)) {
+    if (isNoteKey(file.key) && !file.sourceUrl) {
         const data = await getStorage().read(mainFileObjectKey(file.id));
         body = data ? new TextDecoder().decode(data) : "";
     }
@@ -71,7 +71,10 @@ export default async function FileEditorPage({ params }: Props) {
                     defaultKey={file.key}
                     defaultBody={body}
                     defaultChannelId={file.channelId ?? ""}
-                    editable={isNoteKey(file.key)}
+                    defaultSourceUrl={file.sourceUrl ?? ""}
+                    defaultMimeType={file.mimeType}
+                    defaultSize={file.size}
+                    editable={isNoteKey(file.key) && !file.sourceUrl}
                     channels={userChannels.map((channel) => ({ id: channel.id, name: channel.name }))}
                     backHref={backHref}
                     labels={{
@@ -82,6 +85,10 @@ export default async function FileEditorPage({ params }: Props) {
                         save: t(l, "save"),
                         cancel: t(l, "cancel"),
                         nameConflict: t(l, "nameConflict"),
+                        fileUrl: t(l, "fileUrl"),
+                        fileMime: t(l, "fileMime"),
+                        fileSize: t(l, "fileSize"),
+                        invalidUrl: t(l, "invalidUrl"),
                     }}
                     toolbarExtra={
                         <FilePublishButton
@@ -107,6 +114,12 @@ export default async function FileEditorPage({ params }: Props) {
                             attachments: t(l, "attachments"),
                             uploadAttachment: t(l, "uploadAttachment"),
                             preview: t(l, "preview"),
+                            addFromUrl: t(l, "addFromUrl"),
+                            fileUrl: t(l, "fileUrl"),
+                            fileMime: t(l, "fileMime"),
+                            fileSize: t(l, "fileSize"),
+                            invalidUrl: t(l, "invalidUrl"),
+                            save: t(l, "save"),
                         }}
                     />
                 </div>

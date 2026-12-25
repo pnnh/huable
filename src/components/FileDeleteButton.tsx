@@ -35,6 +35,8 @@ export default function FileDeleteButton({
             if (res.ok) {
                 if (redirectTo) router.push(redirectTo);
                 router.refresh();
+            } else {
+                window.alert(labels.confirm);
             }
         } finally {
             setDeleting(false);

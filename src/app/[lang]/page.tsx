@@ -2,20 +2,17 @@ import { notFound } from "next/navigation";
 import { isValidLang } from "@/lib/language";
 import type { LangKey } from "@/lib/language";
 import { getDb } from "@/db/index";
-import { files, channels } from "@/db/schema";
-import { eq, and, or, like, desc } from "drizzle-orm";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ChannelSearch from "@/components/ChannelSearch";
 import { t } from "@/lib/i18n";
-import { basename, isKeepKey, parentPath } from "@/lib/file-path";
-import { buildHomeRootItems } from "@/lib/home-feed";
+import { basename, parentPath } from "@/lib/file-path";
+import { listHomeRootPage, searchFilesPage } from "@/lib/directory-query";
+import { clampSearchQuery, PAGE_SIZE, parsePage } from "@/lib/pagination";
 import Link from "next/link";
 import { Suspense } from "react";
 
 export const dynamic = "force-dynamic";
-
-const PAGE_SIZE = 12;
 
 type Props = {
     params: Promise<{ lang: string }>;
@@ -32,64 +29,15 @@ export default async function HomePage({ params, searchParams }: Props) {
     const l = lang as LangKey;
 
     const sp = await searchParams;
-    const query = sp.q?.trim() ?? "";
-    const page = Math.max(1, parseInt(sp.page ?? "1", 10) || 1);
-
+    const query = clampSearchQuery(sp.q ?? "");
+    const page = parsePage(sp.page);
     const db = getDb();
-    const baseCondition = and(eq(files.approvalStatus, "approved"), eq(channels.approvalStatus, "approved"));
 
     if (query) {
-        const condition = and(
-            baseCondition,
-            or(
-                like(files.key, `%${query}%`),
-                like(files.body, `%${query}%`),
-            ),
-        );
-
-        let allIds: { files: typeof files.$inferSelect; channels: typeof channels.$inferSelect }[] = [];
-        let pageNotes: typeof allIds = [];
-        try {
-            allIds = (await db
-                .select()
-                .from(files)
-                .innerJoin(channels, eq(files.channelId, channels.id))
-                .where(condition)).filter((row) => !isKeepKey(row.files.key));
-        } catch (err) {
-            const cause = (err as { cause?: unknown }).cause;
-            console.error("[HomePage] DB count query failed", {
-                message: (err as Error).message,
-                cause: cause instanceof Error
-                    ? { message: cause.message, stack: cause.stack, name: cause.name }
-                    : cause,
-                stack: (err as Error).stack,
-            });
-            throw err;
-        }
-        const total = allIds.length;
-        const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+        const result = await searchFilesPage(db, query, page, { publicOnly: true });
+        const totalPages = Math.max(1, Math.ceil(result.total / PAGE_SIZE));
         const currentPage = Math.min(page, totalPages);
-
-        try {
-            const visible = (await db
-                .select()
-                .from(files)
-                .innerJoin(channels, eq(files.channelId, channels.id))
-                .where(condition)
-                .orderBy(desc(files.updatedAt)))
-                .filter((row) => !isKeepKey(row.files.key));
-            pageNotes = visible.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
-        } catch (err) {
-            const cause = (err as { cause?: unknown }).cause;
-            console.error("[HomePage] DB page query failed", {
-                message: (err as Error).message,
-                cause: cause instanceof Error
-                    ? { message: cause.message, stack: cause.stack, name: cause.name }
-                    : cause,
-                stack: (err as Error).stack,
-            });
-            throw err;
-        }
+        const pageNotes = currentPage === page ? result.rows : (await searchFilesPage(db, query, currentPage, { publicOnly: true })).rows;
 
         return (
             <>
@@ -108,7 +56,7 @@ export default async function HomePage({ params, searchParams }: Props) {
                         <p className="text-gray-500">{t(l, "noFilesFound")}</p>
                     ) : (
                         <ul className="space-y-6">
-                            {pageNotes.map(({ files: file, channels: channel }) => {
+                            {pageNotes.map(({ file, channel }) => {
                                 const prefix = parentPath(file.key);
                                 return (
                                     <li key={file.id} className="border-b border-gray-100 pb-6">
@@ -119,10 +67,12 @@ export default async function HomePage({ params, searchParams }: Props) {
                                             {basename(file.key)}
                                         </Link>
                                         <div className="mt-1 text-sm text-gray-500">
-                                            <Link href={`/${l}/channels/${channel.id}`} className="hover:underline">
-                                                {channel.name}
-                                            </Link>
-                                            {prefix && (
+                                            {channel && (
+                                                <Link href={`/${l}/channels/${channel.id}`} className="hover:underline">
+                                                    {channel.name}
+                                                </Link>
+                                            )}
+                                            {prefix && channel && (
                                                 <>
                                                     <span className="mx-2">·</span>
                                                     <Link
@@ -168,41 +118,10 @@ export default async function HomePage({ params, searchParams }: Props) {
         );
     }
 
-    let rootItems: ReturnType<typeof buildHomeRootItems> = [];
-    try {
-        const rows = (await db
-            .select()
-            .from(files)
-            .innerJoin(channels, eq(files.channelId, channels.id))
-            .where(baseCondition))
-            .filter((row) => !isKeepKey(row.files.key));
-        const channelMap = new Map<string, { id: string; name: string; updatedAt: number }>();
-        for (const row of rows) {
-            channelMap.set(row.channels.id, {
-                id: row.channels.id,
-                name: row.channels.name,
-                updatedAt: row.channels.updatedAt,
-            });
-        }
-        rootItems = buildHomeRootItems(
-            [...channelMap.values()],
-            rows.map((row) => row.files),
-        );
-    } catch (err) {
-        const cause = (err as { cause?: unknown }).cause;
-        console.error("[HomePage] DB root listing query failed", {
-            message: (err as Error).message,
-            cause: cause instanceof Error
-                ? { message: cause.message, stack: cause.stack, name: cause.name }
-                : cause,
-            stack: (err as Error).stack,
-        });
-        throw err;
-    }
-
-    const totalPages = Math.max(1, Math.ceil(rootItems.length / PAGE_SIZE));
+    const roots = await listHomeRootPage(db, page);
+    const totalPages = Math.max(1, Math.ceil(roots.total / PAGE_SIZE));
     const currentPage = Math.min(page, totalPages);
-    const pageItems = rootItems.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+    const pageItems = currentPage === page ? roots.items : (await listHomeRootPage(db, currentPage)).items;
 
     return (
         <>

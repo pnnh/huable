@@ -2,13 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db/index";
 import { channels, files } from "@/db/schema";
-import { isKeepKey } from "@/lib/file-path";
+import { basename, isKeepKey } from "@/lib/file-path";
+import { ownedFileResponse, redirectToSourceUrl } from "@/lib/file-response";
+import { isAllowedFileUrl } from "@/lib/file-url";
 import { getStorage, mainFileObjectKey } from "@/lib/storage";
 
 export const runtime = "nodejs";
 
 export async function GET(
-    _req: NextRequest,
+    req: NextRequest,
     { params }: { params: Promise<{ fileId: string }> },
 ) {
     const { fileId } = await params;
@@ -22,13 +24,20 @@ export async function GET(
         return new NextResponse("Not found", { status: 404 });
     }
 
+    if (file.sourceUrl) {
+        if (!isAllowedFileUrl(file.sourceUrl)) {
+            return new NextResponse("Not found", { status: 404 });
+        }
+        return redirectToSourceUrl(file.sourceUrl);
+    }
+
     const data = await getStorage().read(mainFileObjectKey(file.id));
     if (!data) return new NextResponse("Not found", { status: 404 });
 
-    return new NextResponse(new Uint8Array(data), {
-        headers: {
-            "Content-Type": file.mimeType,
-            "Content-Disposition": file.mimeType.startsWith("image/") ? "inline" : "attachment",
-        },
-    });
+    return ownedFileResponse(
+        data,
+        file.mimeType,
+        basename(file.key),
+        req.nextUrl.searchParams.get("download") === "1",
+    );
 }

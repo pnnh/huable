@@ -4,6 +4,7 @@ import { getDb } from "@/db/index";
 import { requireConsoleAuth } from "../../_auth";
 import { FileNotFoundError, resolveOwnedChannel } from "@/lib/file-store";
 import { parseFileIds, publishChannelFiles } from "@/lib/file-batch";
+import { BATCH_LIMIT } from "@/lib/pagination";
 
 export const runtime = "nodejs";
 
@@ -17,7 +18,7 @@ export async function POST(req: NextRequest) {
     const channelId = typeof body.channelId === "string" ? body.channelId : "";
     const ids = parseFileIds(body.ids);
 
-    if (!channelId || ids.length === 0) {
+    if (!channelId || ids.length === 0 || ids.length > BATCH_LIMIT) {
         return NextResponse.json({ error: "invalid_request" }, { status: 400 });
     }
 

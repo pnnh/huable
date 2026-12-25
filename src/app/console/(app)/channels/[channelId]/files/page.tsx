@@ -8,13 +8,11 @@ import SiteFooter from "@/components/SiteFooter";
 import ChannelFilesManager from "@/components/ChannelFilesManager";
 import { t } from "@/lib/i18n";
 import { getConsoleLang } from "@/lib/console-lang";
-import { listDirectoryEntries, listSpaceFiles } from "@/lib/file-store";
-import { basename, normalizePath, parentPath } from "@/lib/file-path";
-import { matchChannelFiles } from "@/lib/file-search";
+import { listDirectoryPage, searchFilesPage } from "@/lib/directory-query";
+import { basename, normalizePath, parentPath, spaceKeyFor } from "@/lib/file-path";
+import { clampSearchQuery, PAGE_SIZE, parsePage } from "@/lib/pagination";
 
 export const dynamic = "force-dynamic";
-
-const PAGE_SIZE = 12;
 
 type Props = {
     params: Promise<{ channelId: string }>;
@@ -26,8 +24,8 @@ export default async function ChannelFilesPage({ params, searchParams }: Props) 
     const { channelId } = await params;
     const sp = await searchParams;
     const path = normalizePath(sp.path);
-    const query = sp.q?.trim() ?? "";
-    const page = Math.max(1, parseInt(sp.page ?? "1", 10) || 1);
+    const query = clampSearchQuery(sp.q ?? "");
+    const page = parsePage(sp.page);
     const user = await getCurrentUser();
     const db = getDb();
     const [channel] = await db
@@ -37,18 +35,22 @@ export default async function ChannelFilesPage({ params, searchParams }: Props) 
         .limit(1);
     if (!channel) notFound();
 
-    const spaceFiles = await listSpaceFiles(db, user.id, channelId);
-    const hits = query ? matchChannelFiles(spaceFiles, query) : [];
-    const rootItems = query ? [] : listDirectoryEntries(spaceFiles, path);
-    const paginateRoot = !query && !path;
-    const pageSourceLength = query ? hits.length : paginateRoot ? rootItems.length : 0;
-    const totalPages = pageSourceLength > 0 ? Math.max(1, Math.ceil(pageSourceLength / PAGE_SIZE)) : 1;
+    const scope = { kind: "owned-space" as const, userId: user.id, spaceKey: spaceKeyFor(channelId) };
+    const directory = query ? { items: [], total: 0 } : await listDirectoryPage(db, scope, path, page);
+    const search = query
+        ? await searchFilesPage(db, query, page, { userId: user.id, spaceKey: spaceKeyFor(channelId) })
+        : null;
+    const total = query ? search!.total : directory.total;
+    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
     const currentPage = Math.min(page, totalPages);
-    const items = paginateRoot
-        ? rootItems.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
-        : rootItems;
-    const searchItems = query
-        ? hits.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE).map((file) => ({
+    const items = !query && currentPage !== page
+        ? (await listDirectoryPage(db, scope, path, currentPage)).items
+        : directory.items;
+    const searchRows = query
+        ? (currentPage === page ? search!.rows : (await searchFilesPage(db, query, currentPage, { userId: user.id, spaceKey: spaceKeyFor(channelId) })).rows)
+        : null;
+    const searchItems = searchRows
+        ? searchRows.map(({ file }) => ({
             id: file.id,
             title: basename(file.key),
             directory: parentPath(file.key),
@@ -81,6 +83,7 @@ export default async function ChannelFilesPage({ params, searchParams }: Props) 
                         cancel: t(l, "cancel"),
                         uploadFiles: t(l, "uploadFiles"),
                         newNote: t(l, "newNote"),
+                        addFromUrl: t(l, "addFromUrl"),
                         fileName: t(l, "fileName"),
                         fileStatus: t(l, "fileStatus"),
                         updated: t(l, "updated"),
@@ -103,6 +106,7 @@ export default async function ChannelFilesPage({ params, searchParams }: Props) 
                         batchDeleteConfirm: t(l, "batchDeleteConfirm"),
                         selectAllPageFiles: t(l, "selectAllPageFiles"),
                         selectFile: t(l, "selectFile"),
+                        viewMore: t(l, "viewMore"),
                         batchActionFailed: t(l, "batchActionFailed"),
                         prev: t(l, "prev"),
                         next: t(l, "next"),

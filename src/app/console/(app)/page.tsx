@@ -1,7 +1,8 @@
 import { eq } from "drizzle-orm";
 import { getCurrentUser } from "@/lib/auth";
 import { getDb } from "@/db/index";
-import { channels, files } from "@/db/schema";
+import { channels } from "@/db/schema";
+import { countOwnedFiles } from "@/lib/directory-query";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import Link from "next/link";
@@ -16,8 +17,9 @@ export default async function ConsolePage() {
     const db = getDb();
 
     const userChannels = await db.select().from(channels).where(eq(channels.userId, user.id));
-    const userFiles = await db.select().from(files).where(eq(files.userId, user.id));
-    const privateCount = userFiles.filter((file) => !file.channelId).length;
+    const ownedCounts = await countOwnedFiles(db, user.id);
+    const privateCount = ownedCounts.find((row) => !row.channelId)?.value ?? 0;
+    const channelCounts = new Map(ownedCounts.filter((row) => row.channelId).map((row) => [row.channelId!, row.value]));
 
     return (
         <>
@@ -51,7 +53,7 @@ export default async function ConsolePage() {
                         >
                             <p className="font-medium text-gray-900">{channel.name}</p>
                             <p className="text-sm text-gray-500">
-                                {userFiles.filter((file) => file.channelId === channel.id).length} {t(l, "files")}
+                                {channelCounts.get(channel.id) ?? 0} {t(l, "files")}
                             </p>
                         </Link>
                     ))}

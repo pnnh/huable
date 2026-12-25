@@ -4,7 +4,7 @@ import { getDb } from "@/db/index";
 import { createId, fileAttachments, files } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { requireConsoleAuth } from "../../_auth";
-import { FilePathError, assertValidKey, assertValidSegment, folderKeepKey, joinPath, normalizePath, spaceKeyFor } from "@/lib/file-path";
+import { FilePathError, assertValidKey, assertValidSegment, folderKeepKey, joinPath, normalizePath, parentPath, spaceKeyFor } from "@/lib/file-path";
 import { FileConflictError, FileNotFoundError, assertUniqueKey, filesUnderPrefix, resolveOwnedChannel } from "@/lib/file-store";
 import { attachmentObjectKey, getStorage, mainFileObjectKey } from "@/lib/storage";
 
@@ -48,6 +48,7 @@ export async function POST(req: NextRequest) {
         channelId,
         spaceKey: spaceKeyFor(channelId),
         key,
+        parentPath: parentPath(key),
         mimeType: "application/octet-stream",
         size: 0,
         body: "",
@@ -75,14 +76,20 @@ export async function DELETE(req: NextRequest) {
         if (targets.length === 0) {
             return NextResponse.json({ error: "not_found" }, { status: 404 });
         }
+        const hasContent = targets.some((file) => file.key !== `${folderPath}/.keep`);
+        if (hasContent) {
+            return NextResponse.json({ error: "folder_not_empty" }, { status: 409 });
+        }
         const storage = getStorage();
         for (const file of targets) {
             const attachments = await db
                 .select()
                 .from(fileAttachments)
                 .where(eq(fileAttachments.fileId, file.id));
-            await Promise.all(attachments.map((item) => storage.delete(attachmentObjectKey(file.id, item.filename)).catch(() => undefined)));
-            await storage.delete(mainFileObjectKey(file.id)).catch(() => undefined);
+            await Promise.all(attachments.map((item) => item.sourceUrl ? Promise.resolve() : storage.delete(attachmentObjectKey(file.id, item.filename)).catch(() => undefined)));
+            if (!file.sourceUrl) {
+                await storage.delete(mainFileObjectKey(file.id)).catch(() => undefined);
+            }
             await db.delete(files).where(eq(files.id, file.id));
         }
         return new NextResponse(null, { status: 204 });

@@ -19,6 +19,7 @@ export function detectMimeType(filename: string, reportedType?: string): string 
   if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
   if (lower.endsWith(".webp")) return "image/webp";
   if (lower.endsWith(".gif")) return "image/gif";
+  if (lower.endsWith(".svg")) return "image/svg+xml";
   if (reportedType && IMAGE_MIME_TYPES.includes(reportedType as (typeof IMAGE_MIME_TYPES)[number])) {
     return reportedType;
   }
@@ -27,4 +28,13 @@ export function detectMimeType(filename: string, reportedType?: string): string 
 
 export function isImageMime(mimeType: string): boolean {
   return (IMAGE_MIME_TYPES as readonly string[]).includes(mimeType);
+}
+
+export function isSvgFile(name: string, mimeType: string): boolean {
+  return mimeType === "image/svg+xml" || name.toLowerCase().endsWith(".svg");
+}
+
+export function canRenderImage(name: string, mimeType: string, approved: boolean): boolean {
+  if (isImageMime(mimeType)) return true;
+  return approved && isSvgFile(name, mimeType);
 }

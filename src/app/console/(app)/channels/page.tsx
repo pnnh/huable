@@ -1,7 +1,8 @@
 import { eq } from "drizzle-orm";
 import { getCurrentUser } from "@/lib/auth";
 import { getDb } from "@/db/index";
-import { channels, files } from "@/db/schema";
+import { channels } from "@/db/schema";
+import { countOwnedFiles } from "@/lib/directory-query";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import Link from "next/link";
@@ -22,16 +23,10 @@ export default async function ChannelsListPage() {
         .from(channels)
         .where(eq(channels.userId, user.id));
 
-    const userFiles = await db
-        .select()
-        .from(files)
-        .where(eq(files.userId, user.id));
-
-    const noteCounts = new Map<string, number>();
-    for (const file of userFiles) {
-        if (!file.channelId) continue;
-        noteCounts.set(file.channelId, (noteCounts.get(file.channelId) ?? 0) + 1);
-    }
+    const ownedCounts = await countOwnedFiles(db, user.id);
+    const noteCounts = new Map(
+        ownedCounts.filter((row) => row.channelId).map((row) => [row.channelId!, row.value]),
+    );
 
     return (
         <>

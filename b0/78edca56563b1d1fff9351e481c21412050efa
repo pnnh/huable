@@ -1,0 +1,323 @@
+src/components/FileSpaceView.tsx
+  s_05ce61f8bdcdb2::t_2e835f49aab46f 50
+  s_05ce61f8bdcdb2::t_3badfee6966ef0 1-3,5,8,35,51-55,58-61,68-108,112,118-126,142-146,157-161,175-176
+  s_05ce61f8bdcdb2::t_ec29511757d10a 177
+specs/022-seicons-import/tasks.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-19
+src/app/api/files/[fileId]/route.test.ts
+  s_05ce61f8bdcdb2::t_f56136b984b880 103-115,120
+  s_05ce61f8bdcdb2::t_be61886985782d 34
+  s_05ce61f8bdcdb2::t_0d783332338c50 47
+  s_05ce61f8bdcdb2::t_5561fc9f54a32a 142-150
+src/app/console/api/files/folders/route.ts
+  s_05ce61f8bdcdb2::t_c9722cec067f07 51
+  s_05ce61f8bdcdb2::t_e016221ecc0592 79-82
+  s_05ce61f8bdcdb2::t_9748e28d5ed543 7
+  s_05ce61f8bdcdb2::t_9294b89e836bc2 89-92
+specs/018-directory-tree/checklists/requirements.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-34
+specs/021-private-batch-delete/spec.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-61
+src/lib/file-response.ts
+  s_05ce61f8bdcdb2::t_9faa900f93a2e8 1-4
+  s_05ce61f8bdcdb2::t_ef474d1350ecb8 11-12,17
+specs/017-channel-search/tasks.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-19
+src/app/[lang]/channels/[id]/page.tsx
+  s_05ce61f8bdcdb2::t_c936270a92ce4d 2,6-9,14,16-17,23,26-34,39-42,49-50,52-60,66-76,85-89,91-145
+specs/021-private-batch-delete/contracts/ui.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-3
+src/lib/file-store.ts
+  s_05ce61f8bdcdb2::t_be817820db69c0 170-175,180
+  s_05ce61f8bdcdb2::t_65590bbb3a2bd1 176-179
+  s_05ce61f8bdcdb2::t_0c21d639d2fbea 1
+  s_05ce61f8bdcdb2::t_686a2e4a0cd63d 12
+specs/017-channel-search/research.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-5
+migrations/meta/_journal.json
+  s_05ce61f8bdcdb2::t_d830264f9c7a27 88-101
+src/app/console/(app)/channels/[channelId]/files/page.tsx
+  s_05ce61f8bdcdb2::t_87a366728105c0 86
+  s_05ce61f8bdcdb2::t_aab12bf25f4598 109
+  s_05ce61f8bdcdb2::t_972a866bf3f21c 11-13,27-28,38-44,46-53
+specs/017-channel-search/quickstart.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-5
+specs/021-private-batch-delete/quickstart.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-5
+src/components/NewFileMenu.tsx
+  s_05ce61f8bdcdb2::t_ad9b4fe9d4a7e0 1-38
+specs/018-directory-tree/research.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-5
+specs/018-directory-tree/contracts/ui.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-3
+src/app/console/(app)/approvals/page.tsx
+  s_05ce61f8bdcdb2::t_25c82646c7866b 14
+src/app/api/files/[fileId]/attachments/[filename]/route.ts
+  s_05ce61f8bdcdb2::t_655ec8980c7df1 33-39,43-48
+  s_05ce61f8bdcdb2::t_e21de065532628 6-7
+  s_05ce61f8bdcdb2::t_e810c28e5c7232 13
+src/app/[lang]/channels/page.tsx
+  s_05ce61f8bdcdb2::t_0322321db9e49d 18
+  s_05ce61f8bdcdb2::t_4741acaa54e608 5-6
+  s_05ce61f8bdcdb2::t_679183fba5eaed 72
+  s_05ce61f8bdcdb2::t_d5db76578fc076 12
+specs/018-directory-tree/plan.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-32
+src/db/schema.ts
+  s_05ce61f8bdcdb2::t_51cf68d89ed303 2
+  s_05ce61f8bdcdb2::t_c33e641e456010 88
+  s_05ce61f8bdcdb2::t_0435779b6d552a 62,66,75-77
+src/app/console/(app)/files/[fileId]/page.tsx
+  s_05ce61f8bdcdb2::t_53eeafe5ab450c 117-122
+  s_05ce61f8bdcdb2::t_1351ffdbea9c69 88-91
+  s_05ce61f8bdcdb2::t_4cc1d11692fa98 74-77
+  s_05ce61f8bdcdb2::t_3df2c0d5402720 42
+specs/017-channel-search/checklists/requirements.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-34
+specs/016-list-pagination/quickstart.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-5
+src/app/console/api/files/from-url/route.ts
+  s_05ce61f8bdcdb2::t_8b4cc9ea0bbb9c 1-63
+specs/016-list-pagination/checklists/requirements.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-34
+src/app/console/api/files/[fileId]/attachments/[filename]/route.ts
+  s_05ce61f8bdcdb2::t_b932a01d291fd7 8-9
+  s_05ce61f8bdcdb2::t_d1e718c98e979e 123-130
+  s_05ce61f8bdcdb2::t_22a618ffcbd8a6 41-47,61-104
+  s_05ce61f8bdcdb2::t_136a7375bca96b 105-106
+src/app/console/(app)/files/[fileId]/preview/page.tsx
+  s_05ce61f8bdcdb2::t_f63afe6172a7aa 13-14,34-49,65-66,68-69
+specs/022-seicons-import/spec.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-61
+specs/017-channel-search/plan.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-32
+specs/022-seicons-import/data-model.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-4
+src/app/console/api/files/route.ts
+  s_05ce61f8bdcdb2::t_1c61c768ac9347 7
+  s_05ce61f8bdcdb2::t_491fc8e490a201 51
+src/components/FilesTreeTable.tsx
+  s_05ce61f8bdcdb2::t_cae62b217d6c7c 36
+  s_05ce61f8bdcdb2::t_70d0b5b57c49ae 252-253,267-277
+  s_05ce61f8bdcdb2::t_5ba2fb03f38875 195
+  s_05ce61f8bdcdb2::t_ccbff676fd9712 156,159,162,165,176-178
+specs/019-svg-preview/research.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-5
+src/components/FileDeleteButton.tsx
+  s_05ce61f8bdcdb2::t_8e2153b6d259ea 38-39
+src/app/console/api/files/[fileId]/route.ts
+  s_05ce61f8bdcdb2::t_2f8ed58ea815dd 65-73
+  s_05ce61f8bdcdb2::t_76378e7ba5719a 111
+  s_05ce61f8bdcdb2::t_0e05d29f11ccc1 9
+  s_05ce61f8bdcdb2::t_ecd9e17afa26ac 97-101,114,116
+  s_05ce61f8bdcdb2::t_bcbc03d51ccc50 149-152
+  s_05ce61f8bdcdb2::t_f6632a8137adbc 7
+src/lib/directory-query.ts
+  s_05ce61f8bdcdb2::t_3cdf43fe482f8b 2-3,5-29,35-54,59-75,87-96,102,123-194,196-197,199,238-240
+  s_05ce61f8bdcdb2::t_d037d5c72f27e0 1,4
+  s_05ce61f8bdcdb2::t_57fcea29f0d31d 30-34
+  s_05ce61f8bdcdb2::t_73e01eb7e5f838 55-58
+  s_05ce61f8bdcdb2::t_0a4c9c92e1f35a 195,198,200-237
+  s_05ce61f8bdcdb2::t_a66692bdcb95d3 76-86,97-101,103-122
+src/app/console/api/files/folders/route.test.ts
+  s_05ce61f8bdcdb2::t_bf2b4f09aa8b76 1-109
+specs/020-external-file-url/spec.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-74
+migrations/0013_file_source_url.sql
+  s_05ce61f8bdcdb2::t_ead15baeadc8eb 1-2
+src/lib/file-path.ts
+  s_05ce61f8bdcdb2::t_b1e1672583865a 71-76
+specs/022-seicons-import/checklists/requirements.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-34
+src/lib/file-url.test.ts
+  s_05ce61f8bdcdb2::t_8684d3ce2f4363 1-20
+src/app/[lang]/files/[id]/page.tsx
+  s_05ce61f8bdcdb2::t_30d152327760f6 10-13,45-60,79-88
+migrations/0012_file_parent_path.sql
+  s_05ce61f8bdcdb2::t_756c11203f34eb 2-13
+  s_05ce61f8bdcdb2::t_9848950c4ca0e7 1,14-16
+src/lib/seicons-import.test.ts
+  s_05ce61f8bdcdb2::t_1ce3dc76c062a6 1-11
+src/locales/en.json
+  s_05ce61f8bdcdb2::t_7c8677d22e48ac 32-38
+specs/016-list-pagination/spec.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-73
+specs/020-external-file-url/contracts/ui.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-3
+specs/016-list-pagination/tasks.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-19
+specs/019-svg-preview/checklists/requirements.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-34
+specs/022-seicons-import/research.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-5
+scripts/import-seicons.ts
+  s_05ce61f8bdcdb2::t_3a99c61cdfc0af 1-16,18-125,127-137,139-143
+  s_05ce61f8bdcdb2::t_f9f7334c68c4f7 126
+  s_05ce61f8bdcdb2::t_f4172110916371 17
+  s_05ce61f8bdcdb2::t_c13821eab7dba1 138
+src/lib/pagination.ts
+  s_05ce61f8bdcdb2::t_7da928bca8da1f 1-17
+src/app/console/api/files/upload/route.ts
+  s_05ce61f8bdcdb2::t_3fc4521fad62cf 7
+  s_05ce61f8bdcdb2::t_7def204006747c 60
+src/lib/pagination.test.ts
+  s_05ce61f8bdcdb2::t_005551722e98a9 1-15
+specs/022-seicons-import/plan.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-32
+src/app/console/api/files/[fileId]/attachments/route.ts
+  s_05ce61f8bdcdb2::t_e536290cfb6033 10
+  s_05ce61f8bdcdb2::t_282ce40e072b55 64-97
+specs/018-directory-tree/tasks.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-19
+src/lib/file-limits.ts
+  s_05ce61f8bdcdb2::t_dc896741a75526 22
+  s_05ce61f8bdcdb2::t_854c1f3c423436 32-40
+src/lib/file-batch.ts
+  s_05ce61f8bdcdb2::t_5f58a5b94da738 121-124
+  s_05ce61f8bdcdb2::t_9959a5510a41e3 68-107
+src/app/console/api/files/[fileId]/content/route.ts
+  s_05ce61f8bdcdb2::t_09e2a0222510a7 8-9
+  s_05ce61f8bdcdb2::t_5d915ffecc369b 32-38
+specs/016-list-pagination/contracts/ui.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-3
+specs/019-svg-preview/contracts/ui.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-3
+specs/021-private-batch-delete/research.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-5
+src/components/ChannelFilesManager.tsx
+  s_05ce61f8bdcdb2::t_722cd0d9f74d69 97
+  s_05ce61f8bdcdb2::t_555b1d7dc42787 329
+  s_05ce61f8bdcdb2::t_bcd5a0ee5b458b 11
+  s_05ce61f8bdcdb2::t_92d5ae43d8e3cb 60
+  s_05ce61f8bdcdb2::t_f10cec09774f9c 194-198
+  s_05ce61f8bdcdb2::t_4e0a76da37ac9e 83
+specs/022-seicons-import/contracts/ui.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-3
+src/app/api/files/[fileId]/route.ts
+  s_05ce61f8bdcdb2::t_6c1caf2c6074b3 5-7,13,27-33,37-42
+specs/019-svg-preview/data-model.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-4
+src/locales/zh.json
+  s_05ce61f8bdcdb2::t_ea05a629efa27c 32-38
+specs/016-list-pagination/plan.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-32
+src/lib/file-url.ts
+  s_05ce61f8bdcdb2::t_75cff0d3aa8d4b 1-2
+  s_05ce61f8bdcdb2::t_900467e9dd5fc4 11-22
+  s_05ce61f8bdcdb2::t_4488317fbcc44f 3-10,23-40
+specs/020-external-file-url/tasks.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-19
+specs/020-external-file-url/quickstart.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-5
+src/app/console/(app)/page.tsx
+  s_05ce61f8bdcdb2::t_ab5960e49dc322 4-5
+  s_05ce61f8bdcdb2::t_cae602efa6f1c0 20-22
+  s_05ce61f8bdcdb2::t_0e5b3805dfdf01 56
+specs/020-external-file-url/research.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-5
+specs/021-private-batch-delete/plan.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-32
+src/app/console/(app)/files/[fileId]/preview/attachments/[filename]/page.tsx
+  s_05ce61f8bdcdb2::t_3cff2806776e0e 13-14,41-58,74-75,77-78
+specs/017-channel-search/contracts/ui.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-3
+specs/020-external-file-url/plan.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-32
+src/lib/seicons-import.ts
+  s_05ce61f8bdcdb2::t_5fa64e75542e93 1-14
+src/app/console/api/files/batch-delete/route.test.ts
+  s_05ce61f8bdcdb2::t_41afc134c0d391 114-119
+src/components/FilePreviewBody.tsx
+  s_05ce61f8bdcdb2::t_a424b125e7b30a 12-13,21-22,24,27,30,32-38
+  s_05ce61f8bdcdb2::t_0a084eda5210db 2
+specs/021-private-batch-delete/data-model.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-4
+specs/019-svg-preview/spec.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-60
+src/app/console/(app)/users/page.tsx
+  s_05ce61f8bdcdb2::t_d881368ac11f90 14
+src/app/console/(app)/spaces/private/page.tsx
+  s_05ce61f8bdcdb2::t_98c1edf7b7d12f 74-78
+  s_05ce61f8bdcdb2::t_239827db634590 73
+  s_05ce61f8bdcdb2::t_0a6ce4feda6b7d 8,10-11,15,19-21,24-36,81-95
+  s_05ce61f8bdcdb2::t_0445d95e420555 58
+specs/016-list-pagination/research.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-5
+specs/018-directory-tree/spec.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-75
+specs/017-channel-search/spec.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-61
+src/app/[lang]/page.tsx
+  s_05ce61f8bdcdb2::t_a6be80f1ec2d4b 9-11,32-33,37-38,40,59,70-75,121-122,124
+specs/017-channel-search/data-model.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-4
+specs/020-external-file-url/data-model.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-4
+src/app/console/api/files/children/route.ts
+  s_05ce61f8bdcdb2::t_50a156c6744487 5-8,23-29
+specs/022-seicons-import/quickstart.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-5
+src/app/console/(app)/files/from-url/page.tsx
+  s_05ce61f8bdcdb2::t_29c3f5b1eef5e6 1-56
+src/app/console/api/files/from-url/route.test.ts
+  s_05ce61f8bdcdb2::t_9ccad559eea485 1-75
+specs/021-private-batch-delete/checklists/requirements.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-34
+specs/020-external-file-url/checklists/requirements.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-34
+specs/019-svg-preview/tasks.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-19
+src/components/FileAttachmentPanel.tsx
+  s_05ce61f8bdcdb2::t_304315e901b560 10-11,19-30,35-38,74-110,112,125-133,138,140-155,163-183
+  s_05ce61f8bdcdb2::t_f7b324b9a959f4 184-186
+specs/016-list-pagination/data-model.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-4
+src/app/console/(app)/channels/page.tsx
+  s_05ce61f8bdcdb2::t_bcf23a2952f198 26-29
+  s_05ce61f8bdcdb2::t_ed24eace07ec29 4-5
+.specify/feature.json
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 2
+specs/018-directory-tree/quickstart.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-5
+.env.local.example
+  s_05ce61f8bdcdb2::t_c31944bb0cf9e7 14-16
+specs/018-directory-tree/data-model.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-4
+specs/021-private-batch-delete/tasks.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-19
+src/components/FileEditorClient.tsx
+  s_05ce61f8bdcdb2::t_a214a80f1fce84 105-120
+  s_05ce61f8bdcdb2::t_d9b3432e8eef94 49-51,54
+  s_05ce61f8bdcdb2::t_c533b9bd8d0b8e 67,74-76
+  s_05ce61f8bdcdb2::t_2edb438ff89d9b 11-13,24-26,38-41
+  s_05ce61f8bdcdb2::t_0d0bd8191291b1 77-78
+specs/019-svg-preview/plan.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-32
+specs/019-svg-preview/quickstart.md
+  s_05ce61f8bdcdb2::t_c50604ef6abe13 1-5
+src/app/console/api/files/batch-publish/route.ts
+  s_05ce61f8bdcdb2::t_4af6c9982fe589 21
+  s_05ce61f8bdcdb2::t_ce47066adedf7a 7
+src/components/NewUrlFileForm.tsx
+  s_05ce61f8bdcdb2::t_781b785795cc5c 1-113
+src/app/console/api/files/batch-delete/route.ts
+  s_05ce61f8bdcdb2::t_ac087b0bdc6dfa 7
+  s_05ce61f8bdcdb2::t_015e25a2fe0082 6
+  s_05ce61f8bdcdb2::t_90832ad74ecf82 18,21,25-32,36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b078edca56563b1d1fff9351e481c21412050efa",
+  "prompts": {},
+  "sessions": {
+    "s_05ce61f8bdcdb2": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "af85361e-5082-486b-8406-dec42e6d2bd2",
+        "model": "default"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}

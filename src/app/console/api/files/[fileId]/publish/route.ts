@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getDb } from "@/db/index";
 import { approvalEvents, files } from "@/db/schema";
 import { requireConsoleAuth } from "../../../_auth";
+import { reindexStoredFile } from "@/lib/file-index";
 
 export const runtime = "nodejs";
 
@@ -37,6 +38,7 @@ export async function POST(_req: NextRequest, { params }: Props) {
         .update(files)
         .set({ approvalStatus, updatedAt: now })
         .where(eq(files.id, fileId));
+    await reindexStoredFile(db, fileId);
 
     await db
         .update(approvalEvents)

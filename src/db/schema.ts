@@ -45,6 +45,8 @@ export const channels = sqliteTable("channels", {
     .$type<"draft" | "pending" | "approved" | "rejected">(),
   createdAt: integer("created_at").notNull().$defaultFn(() => Date.now()),
   updatedAt: integer("updated_at").notNull().$defaultFn(() => Date.now()),
+  fileCount: integer("file_count").notNull().default(0),
+  publicFileCount: integer("public_file_count").notNull().default(0),
 }, (table) => [
   uniqueIndex("channels_user_id_name_unique").on(table.userId, table.name),
 ]);
@@ -75,6 +77,26 @@ export const files = sqliteTable("files", {
   index("files_channel_status_parent_idx").on(table.channelId, table.approvalStatus, table.parentPath),
   index("files_user_space_parent_idx").on(table.userId, table.spaceKey, table.parentPath),
   index("files_status_updated_idx").on(table.approvalStatus, table.updatedAt),
+]);
+
+export const directoryEntries = sqliteTable("directory_entries", {
+  id: text("id").primaryKey().$defaultFn(createId),
+  userId: text("user_id").notNull(),
+  spaceKey: text("space_key").notNull(),
+  channelId: text("channel_id"),
+  parentPath: text("parent_path").notNull(),
+  name: text("name").notNull(),
+  path: text("path").notNull(),
+  kind: text("kind").notNull().$type<"directory" | "file">(),
+  fileId: text("file_id"),
+  mimeType: text("mime_type").notNull(),
+  approvalStatus: text("approval_status").notNull(),
+  publicVisible: integer("public_visible").notNull(),
+  updatedAt: integer("updated_at").notNull(),
+}, (table) => [
+  uniqueIndex("directory_entries_user_space_path_unique").on(table.userId, table.spaceKey, table.path),
+  index("directory_entries_space_parent_idx").on(table.userId, table.spaceKey, table.parentPath, table.kind, table.name),
+  index("directory_entries_channel_public_parent_idx").on(table.channelId, table.publicVisible, table.parentPath, table.kind, table.name),
 ]);
 
 export const fileAttachments = sqliteTable("file_attachments", {

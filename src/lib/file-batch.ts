@@ -3,6 +3,7 @@ import type { getDb } from "@/db/index";
 import { approvalEvents, fileAttachments, files } from "@/db/schema";
 import { isKeepKey } from "@/lib/file-path";
 import { attachmentObjectKey, getStorage, mainFileObjectKey } from "@/lib/storage";
+import { dropStoredFileIndex, reindexStoredFile } from "@/lib/file-index";
 
 type Db = ReturnType<typeof getDb>;
 
@@ -43,6 +44,7 @@ export async function publishChannelFiles(
       .update(files)
       .set({ approvalStatus, updatedAt: now })
       .where(eq(files.id, file.id));
+    await reindexStoredFile(db, file.id);
     await db
       .update(approvalEvents)
       .set({ isHandled: true, handledBy: null, result: null, handledAt: now })
@@ -101,6 +103,7 @@ export async function deleteOwnedFiles(
       await storage.delete(mainFileObjectKey(file.id)).catch(() => undefined);
     }
     await db.delete(files).where(eq(files.id, file.id));
+    await dropStoredFileIndex(db, file);
   }
   return { deleted: targets.length };
 }
@@ -123,6 +126,7 @@ export async function deleteChannelFiles(
       await storage.delete(mainFileObjectKey(file.id)).catch(() => undefined);
     }
     await db.delete(files).where(eq(files.id, file.id));
+    await dropStoredFileIndex(db, file);
   }
   return { deleted: targets.length };
 }

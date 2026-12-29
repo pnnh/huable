@@ -4,6 +4,7 @@ import { getDb } from "@/db/index";
 import { approvalEvents, files, channels } from "@/db/schema";
 import { and, eq } from "drizzle-orm";
 import { requireConsoleAuth } from "../../_auth";
+import { reindexStoredFile } from "@/lib/file-index";
 
 export const runtime = "nodejs";
 
@@ -64,6 +65,7 @@ export async function PATCH(req: NextRequest, { params }: Props) {
             .update(files)
             .set({ approvalStatus: targetApprovalStatus })
             .where(eq(files.id, event.fileId));
+        await reindexStoredFile(db, event.fileId);
     }
 
     return NextResponse.json({ ok: true });

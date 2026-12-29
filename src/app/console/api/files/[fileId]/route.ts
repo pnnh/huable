@@ -15,6 +15,7 @@ import {
     resolveOwnedChannel,
     revertFileToDraft,
 } from "@/lib/file-store";
+import { dropStoredFileIndex, reindexStoredFile } from "@/lib/file-index";
 import { attachmentObjectKey, getStorage, mainFileObjectKey } from "@/lib/storage";
 
 export const runtime = "nodejs";
@@ -118,6 +119,7 @@ export async function PATCH(req: NextRequest, { params }: Props) {
             updatedAt: now,
         })
         .where(eq(files.id, file.id));
+    await dropStoredFileIndex(db, file);
     await revertFileToDraft(db, file.id, now);
 
     return NextResponse.json({ id: file.id, key: nextKey, channelId: nextChannelId });
@@ -151,6 +153,7 @@ export async function DELETE(req: NextRequest, { params }: Props) {
             await storage.delete(mainFileObjectKey(file.id)).catch(() => undefined);
         }
         await db.delete(files).where(eq(files.id, file.id));
+        await dropStoredFileIndex(db, file);
     }
 
     return new NextResponse(null, { status: 204 });

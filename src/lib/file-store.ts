@@ -1,4 +1,4 @@
-import { and, eq, gte, lt, or } from "drizzle-orm";
+import { and, eq, gte, lt, or, sql } from "drizzle-orm";
 import type { getDb } from "@/db/index";
 import { approvalEvents, channels, files } from "@/db/schema";
 import {
@@ -157,6 +157,8 @@ export async function revertFileToDraft(db: Db, fileId: string, now: number) {
     .update(approvalEvents)
     .set({ isHandled: true, handledBy: null, result: null, handledAt: now })
     .where(and(eq(approvalEvents.fileId, fileId), eq(approvalEvents.isHandled, false)));
+  const { reindexStoredFile } = await import("@/lib/file-index");
+  await reindexStoredFile(db, fileId);
 }
 
 export async function filesUnderPrefix(
@@ -178,4 +180,36 @@ export async function filesUnderPrefix(
         and(gte(files.key, prefixRange(prefix).start), lt(files.key, prefixRange(prefix).end)),
       ),
     ));
+}
+
+export async function inspectFolder(
+  db: Db,
+  userId: string,
+  channelId: string | null,
+  folderPath: string,
+) {
+  const prefix = normalizePath(folderPath);
+  assertValidKey(prefix);
+  const spaceKey = spaceKeyFor(channelId);
+  const [content] = await db
+    .select({ id: files.id })
+    .from(files)
+    .where(and(
+      eq(files.userId, userId),
+      eq(files.spaceKey, spaceKey),
+      gte(files.key, prefixRange(prefix).start),
+      lt(files.key, prefixRange(prefix).end),
+      sql`${files.key} != ${`${prefix}/.keep`}`,
+    ))
+    .limit(1);
+  const [keep] = await db
+    .select()
+    .from(files)
+    .where(and(
+      eq(files.userId, userId),
+      eq(files.spaceKey, spaceKey),
+      eq(files.key, `${prefix}/.keep`),
+    ))
+    .limit(1);
+  return { hasContent: Boolean(content), keep: keep ?? null };
 }

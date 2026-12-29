@@ -1,6 +1,7 @@
 /**
  * 一次性把 seicons 图标元数据导入 huable。
  * 默认演练；写入本地库需 --apply。禁止作为生产自动任务运行。
+ * 优先读本地 icons.db，否则读 .data/seicons-icons.jsonl。
  *
  * pnpm exec tsx scripts/import-seicons.ts
  * pnpm exec tsx scripts/import-seicons.ts --apply
@@ -15,27 +16,41 @@ import * as schema from "../src/db/schema";
 import { createId } from "../src/db/schema";
 import { parentPath } from "../src/lib/file-path";
 import { seiconsFileKey, seiconsSourceUrl } from "../src/lib/seicons-import";
+import { rebuildDirectoryIndex } from "../src/lib/directory-index";
+import { rebuildSearchIndex } from "../src/lib/search-index";
 
 const ADMIN_EMAIL = process.env.SEICONS_IMPORT_ADMIN_EMAIL || "xspanni@gmail.com";
 const SVG_BASE = (process.env.SEICONS_SVG_BASE_URL || "https://files.seicons.huable.xyz").replace(/\/$/, "");
 const SEICONS_DB = process.env.SEICONS_DB_PATH || path.resolve(__dirname, "../../seicons/src/data/icons.db");
+const SEICONS_JSONL = process.env.SEICONS_JSONL_PATH || path.resolve(__dirname, "../.data/seicons-icons.jsonl");
 const HUABLE_DB = process.env.DB_PATH || path.resolve(__dirname, "../.data/huable.db");
 
 type IconRow = { lib: string; p: string; n: string };
 
-function loadIcons(dbPath: string): IconRow[] {
-  if (!fs.existsSync(dbPath)) {
-    throw new Error(`seicons 数据库不存在: ${dbPath}`);
-  }
+function loadIconsFromSqlite(dbPath: string): IconRow[] {
   const sqlite = new Database(dbPath, { readonly: true });
   const rows = sqlite.prepare("SELECT lib, p, n FROM icons ORDER BY lib, p, n").all() as IconRow[];
   sqlite.close();
   return rows;
 }
 
+function loadIconsFromJsonl(filePath: string): IconRow[] {
+  return fs.readFileSync(filePath, "utf8")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => JSON.parse(line) as IconRow);
+}
+
+function loadIcons(): IconRow[] {
+  if (fs.existsSync(SEICONS_DB)) return loadIconsFromSqlite(SEICONS_DB);
+  if (fs.existsSync(SEICONS_JSONL)) return loadIconsFromJsonl(SEICONS_JSONL);
+  throw new Error(`seicons 数据不存在: ${SEICONS_DB} 或 ${SEICONS_JSONL}`);
+}
+
 async function main() {
   const apply = process.argv.includes("--apply");
-  const icons = loadIcons(SEICONS_DB);
+  const icons = loadIcons();
   const libs = [...new Set(icons.map((row) => row.lib))].sort();
 
   console.log(`图标 ${icons.length}，频道 ${libs.length}`);
@@ -131,6 +146,8 @@ async function main() {
     if (batch.length >= 200) await flush();
   }
   await flush();
+  await rebuildDirectoryIndex(db);
+  await rebuildSearchIndex(db);
   sqlite.close();
   console.log(`写入完成：新增约 ${inserted}，跳过 ${skipped}`);
 }

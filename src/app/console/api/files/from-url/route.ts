@@ -5,6 +5,7 @@ import { createId, files } from "@/db/schema";
 import { requireConsoleAuth } from "../../_auth";
 import { assertValidKey, hasExtension, parentPath, spaceKeyFor } from "@/lib/file-path";
 import { FileConflictError, FileNotFoundError, assertUniqueKey, resolveOwnedChannel } from "@/lib/file-store";
+import { reindexStoredFile } from "@/lib/file-index";
 import { isAllowedFileUrl, parseOptionalSize, resolveMimeType } from "@/lib/file-url";
 
 export const runtime = "nodejs";
@@ -58,6 +59,7 @@ export async function POST(req: NextRequest) {
         createdAt: now,
         updatedAt: now,
     });
+    await reindexStoredFile(db, id);
 
     return NextResponse.json({ id, key }, { status: 201 });
 }
